@@ -3,6 +3,7 @@ from dataclasses import asdict
 import asyncio
 import hmac
 import json
+import os
 import secrets
 import time
 from pathlib import Path
@@ -133,6 +134,11 @@ def create_app(settings: Settings, transport=None, embedder=None):
 
     @asynccontextmanager
     async def lifespan(app):
+        children=[]
+        if os.getenv("NEXUS_MANAGE_CHILDREN","").lower()=="true":
+            from .launch import start_internal_children
+            children=start_internal_children(os.getenv("PORT","8000"))
+        app.state.children=children
         if settings.database_url:
             await store.start()
         worker = asyncio.create_task(traces.worker())
@@ -140,8 +146,25 @@ def create_app(settings: Settings, transport=None, embedder=None):
                                              timeout=httpx.Timeout(settings.request_timeout, connect=8),
                                              limits=httpx.Limits(max_connections=128, max_keepalive_connections=32))
         try:
+            if children:
+                async with httpx.AsyncClient(timeout=2,trust_env=False) as health_client:
+                    for _ in range(40):
+                        if any(p.poll() is not None for p in children):
+                            raise RuntimeError("Internal service failed to start")
+                        try:
+                            checks=await asyncio.gather(*(health_client.get(f"http://127.0.0.1:{port}/healthz") for port in (8001,8002)))
+                            if all(r.status_code==200 for r in checks):
+                                break
+                        except httpx.HTTPError:
+                            pass
+                        await asyncio.sleep(.5)
+                    else:
+                        raise RuntimeError("Internal services did not become ready")
             yield
         finally:
+            if children:
+                from .launch import stop_children
+                await asyncio.to_thread(stop_children,children)
             await app.state.client.aclose()
             await traces.queue.join()
             worker.cancel()
@@ -158,7 +181,11 @@ def create_app(settings: Settings, transport=None, embedder=None):
 
     @app.get("/healthz")
     async def health():
-        return {"status": "ok", "providers": len(settings.providers), "storage": "postgres" if settings.database_url else "memory"}
+        children=getattr(app.state,"children",[])
+        if children and any(p.poll() is not None for p in children):
+            return JSONResponse({"status":"degraded","components":"internal process unavailable"},status_code=503)
+        return {"status": "ok", "providers": len(settings.providers), "storage": "postgres" if settings.database_url else "memory",
+                "internal_components":len(children)}
 
     @app.get("/api/eval/providers")
     async def eval_providers():
@@ -497,6 +524,33 @@ def create_app(settings: Settings, transport=None, embedder=None):
         finally:
             if defer_trace:
                 await asyncio.shield(finalize())
+
+    if os.getenv("NEXUS_INTERNAL_SERVICES","").lower()=="true":
+        @app.api_route("/control/api/admin/{subpath:path}", methods=["GET","POST"])
+        async def control_proxy(subpath:str,request:Request):
+            require_admin(request)
+            # Forward only the documented control plane's fixed routes.
+            prefixes={"prompts","datasets","evals"}
+            if subpath.split("/")[0] not in prefixes or any(
+                part in {"",".",".."} for part in subpath.split("/")
+            ):
+                raise GatewayError(404,"not_found","Not found")
+            return await internal_proxy(request,"http://127.0.0.1:8001/api/admin/"+subpath,True)
+
+        @app.post("/demo/refund/chat")
+        async def refund_proxy(request:Request):
+            require_admin(request)
+            return await internal_proxy(request,"http://127.0.0.1:8002/api/refund/chat",False)
+
+        async def internal_proxy(request,url,admin):
+            payload=await get_json(request) if request.method!="GET" else None
+            headers={"Authorization":"Bearer "+settings.admin_key} if admin else {}
+            try:
+                async with httpx.AsyncClient(timeout=60,trust_env=False) as internal_client:
+                    response=await internal_client.request(request.method,url,headers=headers,json=payload)
+                return JSONResponse(response.json(),status_code=response.status_code)
+            except (httpx.HTTPError,ValueError):
+                raise GatewayError(503,"component_unavailable","Internal service is unavailable") from None
 
     frontend = Path(__file__).resolve().parent.parent / "frontend"
     if frontend.is_dir():

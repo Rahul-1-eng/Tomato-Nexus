@@ -38,6 +38,30 @@
 <label class="check"><input id="stream" type="checkbox" checked> Stream (SSE)</label><button>Send request</button>
 </form><div id="route"></div><pre id="answer">Awaiting request.</pre></section></div>
 <section class="panel"><div class="panel-head"><h2>Trace explorer</h2><span>NO RAW PROMPTS OR KEYS</span></div><button id="refresh">Refresh live metrics</button><div id="traces" class="scroller"></div></section>
+<div class="grid">
+<section class="panel"><div class="panel-head"><h2>Prompt lab &amp; evaluation</h2><span>VERSION CONTROL</span></div>
+<form id="prompt-version-form">
+<label>Template name<input name="name" value="support" required></label>
+<label>Prompt template<textarea name="template" required>Answer this question concisely: ${topic}</textarea></label>
+<button>Register next version</button>
+</form>
+<form id="eval-form">
+<label>Prompt name<input name="prompt" value="support" required></label>
+<label>Dataset name<input name="dataset" value="demo-case" required></label>
+<label>Dataset case variables (JSON)<textarea id="case-vars">{"topic":"Name the capital of India"}</textarea></label>
+<label>Expected answer substring<input id="expected" value="New Delhi" required></label>
+<div class="inline"><label>Version A<input name="version_a" type="number" value="1" min="1"></label><label>Version B<input name="version_b" type="number" value="2" min="1"></label></div>
+<div class="inline"><label>Model A<input name="model_a" value="gemini"></label><label>Model B<input name="model_b" value="groq"></label></div>
+<button>Run 2×2 evaluation</button>
+</form><div class="inline"><button id="control-refresh">Refresh registry</button><button id="promote-version">Promote version B</button></div><pre id="control-result">Control plane not connected.</pre></section>
+<section class="panel"><div class="panel-head"><h2>Refund reference agent</h2><span>SYNTHETIC ORDERS ONLY</span></div>
+<p>Demonstrates the gateway's tool calling, budget checks and server-side authorization. No real payments occur.</p>
+<form id="refund-form">
+<label>Request<textarea id="refund-message" required>Check whether order T100 can be refunded.</textarea></label>
+<label>Explicit confirmation (optional)<input id="confirmed-order" placeholder="Only enter T100 if confirming that mock refund"></label>
+<button>Send to mock agent</button>
+</form><pre id="refund-result">Awaiting request.</pre></section>
+</div>
 <footer>Current implementation · Tomato Nexus · All test results are identified by environment.</footer>
 </main><script src="app.js"></script>
 </body></html>

@@ -33,7 +33,7 @@ One language reduces implementation and walkthrough complexity within the five-d
 - Reservation ledger (unique ID) for idempotent settlement and concurrency across instances.
 - Trace inbox and trace rows contain metadata only.
 - Cache namespace hashes team, route, model, prior conversation and request settings before cosine/vector comparison.
-- Prompt registry, datasets and eval jobs have an optional single-worker PostgreSQL registry adapter (migration 002). Queued jobs recover on startup; running jobs become interrupted rather than silently incurring duplicate provider charges. The migration and deployed adapter still need integration verification.
+- Prompt registry, datasets and eval jobs have an optional single-worker PostgreSQL registry adapter (migration 002). Queued jobs recover on startup; running jobs become interrupted rather than silently incurring duplicate provider charges. The migration passed an isolated branch insert/promotion test; deployed registry integration still needs verification.
 
 ## Key trade-offs and remaining risks
 - In-memory adapter and cache are process-local; never claim distributed correctness from local tests. PostgreSQL transactions lock the global row then the specific team row, avoiding inconsistent lock ordering. At high traffic the single global row becomes a throughput bottleneck; consider partitioned reservations and Redis scripts after proving correctness.
@@ -41,7 +41,7 @@ One language reduces implementation and walkthrough complexity within the five-d
 - Semantic caching only attempts deterministic, non-stream, non-tool, non-personal, non-dynamic requests. A high similarity threshold, number/negation checks and lexical overlap reduce risk but cannot prove semantic equivalence.
 - Schema streaming is explicitly unsupported in this milestone: return a clear 400 rather than expose unvalidated structured output.
 - The reference agent uses synthetic orders only. Its server checks customer ownership, refund eligibility and explicit order-specific confirmation; tool-call arguments cannot authorize real money movement.
-- The permanent deployment must stay available until 31 January; use static frontend, wakeable API and separate testable components, accounting for free-tier cold starts and quotas.
+- The public gateway and loopback control/refund processes can share one Free instance to conserve workspace hours. Each is independently testable and receives only its required credentials; this is not fault-isolated multi-instance production. The permanent evaluation URL must remain available until 31 January, accounting for free-tier cold starts and quotas.
 
 ## Official integration references
 - Gemini OpenAI-compatible API: https://ai.google.dev/gemini-api/docs/openai

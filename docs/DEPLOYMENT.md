@@ -14,7 +14,7 @@ The Docker image defaults to the gateway; do not configure other processes with 
 Gateway: `uvicorn nexus.gateway:app --host 0.0.0.0 --port $PORT`.
 Control: `uvicorn nexus.control:app --host 0.0.0.0 --port $PORT` (single replica; durable registry needs 002).
 Mock refund agent: `uvicorn nexus.agent:app --host 0.0.0.0 --port $PORT`.
-Run each independently in production or as separate processes behind a common ingress; do not call the memory adapter a distributed production ledger.
+For a single free Render instance, set `NEXUS_MANAGE_CHILDREN=true` and `NEXUS_INTERNAL_SERVICES=true` on the gateway (or run `python -m nexus.launch` locally) to supervise all three processes with loopback isolation. The public gateway exposes authenticated control and synthetic refund routes. Requires migration 002 and separate restricted EVAL_TEAM_KEY and REFUND_TEAM_KEY. This shares compute and failure domain; it is not a multi-instance deployment. Run each independently in production or as separate processes behind a common ingress; do not call the memory adapter a distributed production ledger.
 
 Create restricted evaluation and refund team keys from the admin API. Set only the respective team key for each service.
 

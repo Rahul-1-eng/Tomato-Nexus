@@ -3,7 +3,13 @@
 
 India AI Open · AI Engineer · Scale · Round 2
 
-## Current status (initial engineering milestone)
+## Live development environment
+
+**Gateway and dashboard:** https://tomato-nexus-gateway.onrender.com
+
+The Render Free service and actual isolated Neon PostgreSQL admin queries returned HTTP 200 on December 22, 2026. Provider authentication and real completions remain pending. This is a development deployment, not the final judging-ready URL yet.
+
+## Current status (engineering milestone)
 This is a work-in-progress, not a completed submission or a claimed competition score. Local tests use controlled HTTP fixtures, not real paid providers. The production provider keys, public deployment, live evaluation and performance load test still need verification.
 
 - Chat completions API, streaming SSE, function tool declarations and team keys.
@@ -16,7 +22,7 @@ This is a work-in-progress, not a completed submission or a claimed competition 
 - Independent control plane with prompt versions, promotion, datasets and queued two-model/two-version evaluation.
 - Functional static admin dashboard for gateway health, team creation, policy and budgets, streaming playground and trace metrics.
 
-The memory adapter is for development only. The separate Tomato Nexus database schema was applied after synthetic SQL reserve/settle tests on a temporary branch; that branch was removed. The cloud container could not resolve the test endpoint for the Python integration test; live database connectivity and concurrent cross-instance testing remain unverified.
+The memory adapter is for development only. Two internal team keys are independently scoped and the production gateway uses the isolated PostgreSQL adapter. The control registry migration also passed a temporary-branch synthetic version promotion test; the parent registry was clean after application. The separate Tomato Nexus database schema was applied after synthetic SQL reserve/settle tests on a temporary branch; that branch was removed. The cloud container could not resolve the test endpoint for the Python integration test; live database connectivity and concurrent cross-instance testing remain unverified.
 
 ## Local setup
 
@@ -62,7 +68,7 @@ uvicorn nexus.control:app --host 127.0.0.1 --port 8001
 | M3 budgets/limits | Memory concurrency and isolated SQL settlement verified; direct deployed integration pending |
 | M4 semantic cache | Integrated cache and fixture vector tests pass; live embedding/accounting pending |
 | M5 guardrails/schema repair | Local tests pass; live provider compatibility pending |
-| M6 prompts/evals | Version promotion and four background evaluation combinations tested locally; PostgreSQL registry adapter added; migration 002 and live evaluation pending |
+| M6 prompts/evals | Version promotion and four background evaluation combinations tested locally; PostgreSQL registry migration 002 applied; deployed process and live evaluation verification pending |
 | M7 tracing | Async memory pipeline tested; PostgreSQL worker and functional admin dashboard implemented, live persistence pending |
 | M8 refund agent | Local gateway-only mock-order tests pass; deployment pending |
 | G1 Admin UI | Implemented locally; browser and live deployment verification pending |
@@ -80,3 +86,9 @@ Run `python -m scripts.benchmark_streams`. The recorded result uses a simulated 
 ### Shadow evaluation
 
 Use a separate budget-limited team key: `SHADOW_TEAM_KEY=... python -m scripts.shadow_report --url https://YOUR-GATEWAY --primary gemini --shadow groq --run`. This sends eight synthetic requests, preserves the primary answer and reports separate quality/latency/cost/fallbacks without storing actual response content. It does not mirror production traffic and has not been run against real providers.
+
+## Deployment cost model
+
+For observability and policy routing, the demonstration ledger uses nominal published paid-tier list prices, not invoices. A deliberately rounded reference conversion of ₹93 per USD is used (RBI reference rate ₹92.3659 on December 18, 2026). Gemini 3.5 Flash-Lite input/output: $0.30/$2.50 per million tokens; Gemini Embedding 2 text input: $0.20; Groq GPT-OSS 20B input/output: $0.17/$0.36. Actual free-tier billing may be zero; nominal consumption remains visible so cost-routing and budgets are meaningfully testable. Rates are configurable, and actual model availability and quotas require provider-account confirmation.
+
+Sources: [Gemini pricing](https://ai.google.dev/gemini-api/docs/pricing), [Groq models/pricing](https://console.groq.com/docs/models), [RBI exchange-rate reference](https://rbi.org.in/).

@@ -97,3 +97,37 @@ $("play-form").onsubmit=async e=>{
   }catch(e){set("answer",e.message);}finally{button.disabled=false;}
 };
 health();
+
+const control=(path,options={})=>json("/control/api/admin/"+path,{...options,headers:adminHeaders()});
+$("prompt-version-form").onsubmit=async e=>{
+  e.preventDefault();
+  try{const r=await control("prompts",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});set("control-result",JSON.stringify(r,null,2));}catch(e){set("control-result",e.message);}
+};
+$("control-refresh").onclick=async()=>{
+  try{const r=await Promise.all([control("prompts"),control("datasets"),control("evals")]);set("control-result",JSON.stringify(r,null,2));}catch(e){set("control-result",e.message);}
+};
+$("promote-version").onclick=async()=>{
+  const form=new FormData($("eval-form"));
+  try {const r=await control("prompts/"+encodeURIComponent(form.get("prompt"))+"/promote",{method:"POST",body:JSON.stringify({version:Number(form.get("version_b"))})});set("control-result",JSON.stringify(r,null,2));}catch(e){set("control-result",e.message);}
+};
+$("eval-form").onsubmit=async e=>{
+  e.preventDefault();const form=new FormData(e.target);const button=e.target.querySelector("button");button.disabled=true;
+  try{
+    const variables=JSON.parse($("case-vars").value);
+    await control("datasets",{method:"POST",body:JSON.stringify({name:form.get("dataset"),cases:[{variables,expected:$("expected").value}]})});
+    const job=await control("evals",{method:"POST",body:JSON.stringify({prompt:form.get("prompt"),dataset:form.get("dataset"),versions:[Number(form.get("version_a")),Number(form.get("version_b"))],models:[form.get("model_a"),form.get("model_b")]})});
+    set("control-result","Evaluation queued: "+job.job_id);
+    for(let i=0;i<25;i++){
+      await new Promise(r=>setTimeout(r,2000));const status=await control("evals/"+job.job_id);
+      set("control-result",JSON.stringify(status,null,2));
+      if(!["queued","running"].includes(status.status))break;
+    }
+  }catch(e){set("control-result",e.message);}finally{button.disabled=false;}
+};
+$("refund-form").onsubmit=async e=>{
+  e.preventDefault();const button=e.target.querySelector("button");button.disabled=true;
+  try {
+    const data=await json("/demo/refund/chat",{method:"POST",headers:adminHeaders(),body:JSON.stringify({message:$("refund-message").value,confirmed_order_id:$("confirmed-order").value||null})});
+    set("refund-result",JSON.stringify(data,null,2));
+  }catch(e){set("refund-result",e.message);}finally{button.disabled=false;}
+};
