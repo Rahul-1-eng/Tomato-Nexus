@@ -66,7 +66,24 @@ def main():
         agent_env.pop(name,None)
     control_env.pop("REFUND_TEAM_KEY",None)
     gateway_env.pop("EVAL_TEAM_KEY",None)
-    gatewa…184 tokens truncated…roc in processes:
+    gateway_env.pop("REFUND_TEAM_KEY",None)
+    try:
+        definitions=[("nexus.control:app","127.0.0.1",8001,control_env),
+                     ("nexus.agent:app","127.0.0.1",8002,agent_env),
+                     ("nexus.gateway:app","0.0.0.0",port,gateway_env)]
+        for module,host,p,env in definitions:
+            processes.append(subprocess.Popen(command(module,host,p),env=env))
+        while not stop:
+            if any(proc.poll() is not None for proc in processes):
+                return 1
+            time.sleep(.2)
+        return 0
+    finally:
+        for proc in processes:
+            if proc.poll() is None:
+                proc.terminate()
+        deadline=time.monotonic()+12
+        for proc in processes:
             try: proc.wait(timeout=max(.1,deadline-time.monotonic()))
             except subprocess.TimeoutExpired: proc.kill();proc.wait()
 
