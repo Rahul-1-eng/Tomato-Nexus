@@ -1,0 +1,1517 @@
+{
+  "timestamp_utc": "2026-12-22T06:51:56.748406+00:00",
+  "python": "3.12.16",
+  "environment": "single process ASGITransport; memory ledger; simulated upstream SSE",
+  "concurrency": 50,
+  "rounds": 5,
+  "requests": 250,
+  "provider_delay_per_chunk_ms": 20.0,
+  "completed": 250,
+  "p50_overhead_ms": 8.3113,
+  "p95_overhead_ms": 13.1362,
+  "p95_total_ms": 81.5691,
+  "p95_under_50_ms": true,
+  "trace_errors_including_warmup": 0.0,
+  "raw_samples": [
+    {
+      "request_id": "round-0-0",
+      "total_ms": 89.2165,
+      "provider_elapsed_ms": 82.2866,
+      "overhead_ms": 6.9299
+    },
+    {
+      "request_id": "round-0-1",
+      "total_ms": 88.2506,
+      "provider_elapsed_ms": 81.553,
+      "overhead_ms": 6.6976
+    },
+    {
+      "request_id": "round-0-2",
+      "total_ms": 87.6884,
+      "provider_elapsed_ms": 80.083,
+      "overhead_ms": 7.6054
+    },
+    {
+      "request_id": "round-0-3",
+      "total_ms": 86.3413,
+      "provider_elapsed_ms": 78.7759,
+      "overhead_ms": 7.5653
+    },
+    {
+      "request_id": "round-0-4",
+      "total_ms": 84.9551,
+      "provider_elapsed_ms": 77.4829,
+      "overhead_ms": 7.4721
+    },
+    {
+      "request_id": "round-0-5",
+      "total_ms": 83.9658,
+      "provider_elapsed_ms": 76.4626,
+      "overhead_ms": 7.5032
+    },
+    {
+      "request_id": "round-0-6",
+      "total_ms": 83.0886,
+      "provider_elapsed_ms": 75.5248,
+      "overhead_ms": 7.5638
+    },
+    {
+      "request_id": "round-0-7",
+      "total_ms": 82.3172,
+      "provider_elapsed_ms": 74.5737,
+      "overhead_ms": 7.7435
+    },
+    {
+      "request_id": "round-0-8",
+      "total_ms": 81.5691,
+      "provider_elapsed_ms": 73.658,
+      "overhead_ms": 7.9111
+    },
+    {
+      "request_id": "round-0-9",
+      "total_ms": 81.0659,
+      "provider_elapsed_ms": 72.7653,
+      "overhead_ms": 8.3006
+    },
+    {
+      "request_id": "round-0-10",
+      "total_ms": 80.3367,
+      "provider_elapsed_ms": 72.025,
+      "overhead_ms": 8.3117
+    },
+    {
+      "request_id": "round-0-11",
+      "total_ms": 80.1226,
+      "provider_elapsed_ms": 71.2294,
+      "overhead_ms": 8.8932
+    },
+    {
+      "request_id": "round-0-12",
+      "total_ms": 79.5184,
+      "provider_elapsed_ms": 70.2097,
+      "overhead_ms": 9.3087
+    },
+    {
+      "request_id": "round-0-13",
+      "total_ms": 78.6523,
+      "provider_elapsed_ms": 69.2146,
+      "overhead_ms": 9.4377
+    },
+    {
+      "request_id": "round-0-14",
+      "total_ms": 77.894,
+      "provider_elapsed_ms": 67.9716,
+      "overhead_ms": 9.9224
+    },
+    {
+      "request_id": "round-0-15",
+      "total_ms": 76.6934,
+      "provider_elapsed_ms": 67.0239,
+      "overhead_ms": 9.6695
+    },
+    {
+      "request_id": "round-0-16",
+      "total_ms": 75.7085,
+      "provider_elapsed_ms": 65.6437,
+      "overhead_ms": 10.0648
+    },
+    {
+      "request_id": "round-0-17",
+      "total_ms": 74.4873,
+      "provider_elapsed_ms": 64.127,
+      "overhead_ms": 10.3603
+    },
+    {
+      "request_id": "round-0-18",
+      "total_ms": 71.4044,
+      "provider_elapsed_ms": 61.2176,
+      "overhead_ms": 10.1868
+    },
+    {
+      "request_id": "round-0-19",
+      "total_ms": 70.4297,
+      "provider_elapsed_ms": 60.2247,
+      "overhead_ms": 10.205
+    },
+    {
+      "request_id": "round-0-20",
+      "total_ms": 69.5205,
+      "provider_elapsed_ms": 59.2341,
+      "overhead_ms": 10.2865
+    },
+    {
+      "request_id": "round-0-21",
+      "total_ms": 68.8729,
+      "provider_elapsed_ms": 57.9639,
+      "overhead_ms": 10.909
+    },
+    {
+      "request_id": "round-0-22",
+      "total_ms": 67.8454,
+      "provider_elapsed_ms": 56.9667,
+      "overhead_ms": 10.8787
+    },
+    {
+      "request_id": "round-0-23",
+      "total_ms": 66.978,
+      "provider_elapsed_ms": 56.0743,
+      "overhead_ms": 10.9036
+    },
+    {
+      "request_id": "round-0-24",
+      "total_ms": 66.0605,
+      "provider_elapsed_ms": 55.0179,
+      "overhead_ms": 11.0426
+    },
+    {
+      "request_id": "round-0-25",
+      "total_ms": 65.2372,
+      "provider_elapsed_ms": 54.2163,
+      "overhead_ms": 11.021
+    },
+    {
+      "request_id": "round-0-26",
+      "total_ms": 65.0317,
+      "provider_elapsed_ms": 53.1493,
+      "overhead_ms": 11.8824
+    },
+    {
+      "request_id": "round-0-27",
+      "total_ms": 64.2731,
+      "provider_elapsed_ms": 52.2346,
+      "overhead_ms": 12.0385
+    },
+    {
+      "request_id": "round-0-28",
+      "total_ms": 63.5588,
+      "provider_elapsed_ms": 51.2262,
+      "overhead_ms": 12.3326
+    },
+    {
+      "request_id": "round-0-29",
+      "total_ms": 62.8278,
+      "provider_elapsed_ms": 50.3967,
+      "overhead_ms": 12.4312
+    },
+    {
+      "request_id": "round-0-30",
+      "total_ms": 62.8181,
+      "provider_elapsed_ms": 49.8194,
+      "overhead_ms": 12.9987
+    },
+    {
+      "request_id": "round-0-31",
+      "total_ms": 62.9591,
+      "provider_elapsed_ms": 49.2643,
+      "overhead_ms": 13.6949
+    },
+    {
+      "request_id": "round-0-32",
+      "total_ms": 62.221,
+      "provider_elapsed_ms": 48.6245,
+      "overhead_ms": 13.5965
+    },
+    {
+      "request_id": "round-0-33",
+      "total_ms": 61.556,
+      "provider_elapsed_ms": 47.5507,
+      "overhead_ms": 14.0053
+    },
+    {
+      "request_id": "round-0-34",
+      "total_ms": 60.5075,
+      "provider_elapsed_ms": 46.7459,
+      "overhead_ms": 13.7616
+    },
+    {
+      "request_id": "round-0-35",
+      "total_ms": 60.1551,
+      "provider_elapsed_ms": 45.2082,
+      "overhead_ms": 14.9468
+    },
+    {
+      "request_id": "round-0-36",
+      "total_ms": 58.7863,
+      "provider_elapsed_ms": 44.3103,
+      "overhead_ms": 14.4761
+    },
+    {
+      "request_id": "round-0-37",
+      "total_ms": 57.9744,
+      "provider_elapsed_ms": 43.0995,
+      "overhead_ms": 14.8749
+    },
+    {
+      "request_id": "round-0-38",
+      "total_ms": 58.457,
+      "provider_elapsed_ms": 44.2348,
+      "overhead_ms": 14.2221
+    },
+    {
+      "request_id": "round-0-39",
+      "total_ms": 57.2033,
+      "provider_elapsed_ms": 43.2952,
+      "overhead_ms": 13.9081
+    },
+    {
+      "request_id": "round-0-40",
+      "total_ms": 57.9033,
+      "provider_elapsed_ms": 51.3112,
+      "overhead_ms": 6.5921
+    },
+    {
+      "request_id": "round-0-41",
+      "total_ms": 56.8006,
+      "provider_elapsed_ms": 50.1957,
+      "overhead_ms": 6.6049
+    },
+    {
+      "request_id": "round-0-42",
+      "total_ms": 56.4357,
+      "provider_elapsed_ms": 51.6539,
+      "overhead_ms": 4.7818
+    },
+    {
+      "request_id": "round-0-43",
+      "total_ms": 55.6906,
+      "provider_elapsed_ms": 50.7468,
+      "overhead_ms": 4.9438
+    },
+    {
+      "request_id": "round-0-44",
+      "total_ms": 54.8441,
+      "provider_elapsed_ms": 49.7302,
+      "overhead_ms": 5.1139
+    },
+    {
+      "request_id": "round-0-45",
+      "total_ms": 53.9258,
+      "provider_elapsed_ms": 48.8788,
+      "overhead_ms": 5.0471
+    },
+    {
+      "request_id": "round-0-46",
+      "total_ms": 53.175,
+      "provider_elapsed_ms": 47.9742,
+      "overhead_ms": 5.2008
+    },
+    {
+      "request_id": "round-0-47",
+      "total_ms": 52.5398,
+      "provider_elapsed_ms": 47.2114,
+      "overhead_ms": 5.3284
+    },
+    {
+      "request_id": "round-0-48",
+      "total_ms": 51.9324,
+      "provider_elapsed_ms": 46.3813,
+      "overhead_ms": 5.5511
+    },
+    {
+      "request_id": "round-0-49",
+      "total_ms": 51.3127,
+      "provider_elapsed_ms": 45.2927,
+      "overhead_ms": 6.02
+    },
+    {
+      "request_id": "round-1-0",
+      "total_ms": 70.6625,
+      "provider_elapsed_ms": 65.6369,
+      "overhead_ms": 5.0257
+    },
+    {
+      "request_id": "round-1-1",
+      "total_ms": 69.983,
+      "provider_elapsed_ms": 64.677,
+      "overhead_ms": 5.306
+    },
+    {
+      "request_id": "round-1-2",
+      "total_ms": 69.2645,
+      "provider_elapsed_ms": 63.8235,
+      "overhead_ms": 5.4411
+    },
+    {
+      "request_id": "round-1-3",
+      "total_ms": 68.6168,
+      "provider_elapsed_ms": 62.7096,
+      "overhead_ms": 5.9072
+    },
+    {
+      "request_id": "round-1-4",
+      "total_ms": 67.5819,
+      "provider_elapsed_ms": 62.1295,
+      "overhead_ms": 5.4523
+    },
+    {
+      "request_id": "round-1-5",
+      "total_ms": 67.1672,
+      "provider_elapsed_ms": 61.5287,
+      "overhead_ms": 5.6384
+    },
+    {
+      "request_id": "round-1-6",
+      "total_ms": 66.6916,
+      "provider_elapsed_ms": 61.4926,
+      "overhead_ms": 5.1989
+    },
+    {
+      "request_id": "round-1-7",
+      "total_ms": 67.406,
+      "provider_elapsed_ms": 60.5149,
+      "overhead_ms": 6.8911
+    },
+    {
+      "request_id": "round-1-8",
+      "total_ms": 66.4422,
+      "provider_elapsed_ms": 59.9482,
+      "overhead_ms": 6.4939
+    },
+    {
+      "request_id": "round-1-9",
+      "total_ms": 66.0487,
+      "provider_elapsed_ms": 59.4455,
+      "overhead_ms": 6.6033
+    },
+    {
+      "request_id": "round-1-10",
+      "total_ms": 66.15,
+      "provider_elapsed_ms": 59.0315,
+      "overhead_ms": 7.1185
+    },
+    {
+      "request_id": "round-1-11",
+      "total_ms": 65.8146,
+      "provider_elapsed_ms": 58.1282,
+      "overhead_ms": 7.6864
+    },
+    {
+      "request_id": "round-1-12",
+      "total_ms": 65.0055,
+      "provider_elapsed_ms": 57.3016,
+      "overhead_ms": 7.7039
+    },
+    {
+      "request_id": "round-1-13",
+      "total_ms": 64.4559,
+      "provider_elapsed_ms": 56.1204,
+      "overhead_ms": 8.3355
+    },
+    {
+      "request_id": "round-1-14",
+      "total_ms": 63.4028,
+      "provider_elapsed_ms": 55.2845,
+      "overhead_ms": 8.1183
+    },
+    {
+      "request_id": "round-1-15",
+      "total_ms": 62.677,
+      "provider_elapsed_ms": 54.154,
+      "overhead_ms": 8.523
+    },
+    {
+      "request_id": "round-1-16",
+      "total_ms": 61.6629,
+      "provider_elapsed_ms": 53.6154,
+      "overhead_ms": 8.0475
+    },
+    {
+      "request_id": "round-1-17",
+      "total_ms": 61.2012,
+      "provider_elapsed_ms": 53.1896,
+      "overhead_ms": 8.0116
+    },
+    {
+      "request_id": "round-1-18",
+      "total_ms": 60.656,
+      "provider_elapsed_ms": 52.4664,
+      "overhead_ms": 8.1896
+    },
+    {
+      "request_id": "round-1-19",
+      "total_ms": 60.0439,
+      "provider_elapsed_ms": 51.9275,
+      "overhead_ms": 8.1164
+    },
+    {
+      "request_id": "round-1-20",
+      "total_ms": 59.6535,
+      "provider_elapsed_ms": 51.1557,
+      "overhead_ms": 8.4978
+    },
+    {
+      "request_id": "round-1-21",
+      "total_ms": 58.9942,
+      "provider_elapsed_ms": 50.4611,
+      "overhead_ms": 8.533
+    },
+    {
+      "request_id": "round-1-22",
+      "total_ms": 58.3651,
+      "provider_elapsed_ms": 49.9229,
+      "overhead_ms": 8.4421
+    },
+    {
+      "request_id": "round-1-23",
+      "total_ms": 57.8769,
+      "provider_elapsed_ms": 49.4171,
+      "overhead_ms": 8.4599
+    },
+    {
+      "request_id": "round-1-24",
+      "total_ms": 57.4579,
+      "provider_elapsed_ms": 48.7692,
+      "overhead_ms": 8.6887
+    },
+    {
+      "request_id": "round-1-25",
+      "total_ms": 56.9083,
+      "provider_elapsed_ms": 47.8641,
+      "overhead_ms": 9.0442
+    },
+    {
+      "request_id": "round-1-26",
+      "total_ms": 55.8645,
+      "provider_elapsed_ms": 46.9048,
+      "overhead_ms": 8.9597
+    },
+    {
+      "request_id": "round-1-27",
+      "total_ms": 56.6116,
+      "provider_elapsed_ms": 47.1133,
+      "overhead_ms": 9.4983
+    },
+    {
+      "request_id": "round-1-28",
+      "total_ms": 55.8751,
+      "provider_elapsed_ms": 46.469,
+      "overhead_ms": 9.4062
+    },
+    {
+      "request_id": "round-1-29",
+      "total_ms": 55.4729,
+      "provider_elapsed_ms": 45.6832,
+      "overhead_ms": 9.7897
+    },
+    {
+      "request_id": "round-1-30",
+      "total_ms": 55.5553,
+      "provider_elapsed_ms": 45.1969,
+      "overhead_ms": 10.3584
+    },
+    {
+      "request_id": "round-1-31",
+      "total_ms": 55.2731,
+      "provider_elapsed_ms": 44.7394,
+      "overhead_ms": 10.5337
+    },
+    {
+      "request_id": "round-1-32",
+      "total_ms": 54.817,
+      "provider_elapsed_ms": 43.9365,
+      "overhead_ms": 10.8804
+    },
+    {
+      "request_id": "round-1-33",
+      "total_ms": 54.1133,
+      "provider_elapsed_ms": 43.215,
+      "overhead_ms": 10.8984
+    },
+    {
+      "request_id": "round-1-34",
+      "total_ms": 53.458,
+      "provider_elapsed_ms": 42.6656,
+      "overhead_ms": 10.7923
+    },
+    {
+      "request_id": "round-1-35",
+      "total_ms": 54.201,
+      "provider_elapsed_ms": 49.2848,
+      "overhead_ms": 4.9162
+    },
+    {
+      "request_id": "round-1-36",
+      "total_ms": 51.7378,
+      "provider_elapsed_ms": 45.9408,
+      "overhead_ms": 5.797
+    },
+    {
+      "request_id": "round-1-37",
+      "total_ms": 51.3151,
+      "provider_elapsed_ms": 45.5833,
+      "overhead_ms": 5.7318
+    },
+    {
+      "request_id": "round-1-38",
+      "total_ms": 50.6548,
+      "provider_elapsed_ms": 44.8506,
+      "overhead_ms": 5.8041
+    },
+    {
+      "request_id": "round-1-39",
+      "total_ms": 50.5413,
+      "provider_elapsed_ms": 46.6804,
+      "overhead_ms": 3.8609
+    },
+    {
+      "request_id": "round-1-40",
+      "total_ms": 50.0299,
+      "provider_elapsed_ms": 45.9527,
+      "overhead_ms": 4.0771
+    },
+    {
+      "request_id": "round-1-41",
+      "total_ms": 49.2578,
+      "provider_elapsed_ms": 44.9485,
+      "overhead_ms": 4.3093
+    },
+    {
+      "request_id": "round-1-42",
+      "total_ms": 48.9282,
+      "provider_elapsed_ms": 44.1597,
+      "overhead_ms": 4.7685
+    },
+    {
+      "request_id": "round-1-43",
+      "total_ms": 48.9991,
+      "provider_elapsed_ms": 43.8883,
+      "overhead_ms": 5.1107
+    },
+    {
+      "request_id": "round-1-44",
+      "total_ms": 48.2071,
+      "provider_elapsed_ms": 43.0102,
+      "overhead_ms": 5.1969
+    },
+    {
+      "request_id": "round-1-45",
+      "total_ms": 48.3758,
+      "provider_elapsed_ms": 44.2031,
+      "overhead_ms": 4.1727
+    },
+    {
+      "request_id": "round-1-46",
+      "total_ms": 47.7922,
+      "provider_elapsed_ms": 43.5785,
+      "overhead_ms": 4.2136
+    },
+    {
+      "request_id": "round-1-47",
+      "total_ms": 47.2982,
+      "provider_elapsed_ms": 42.9709,
+      "overhead_ms": 4.3273
+    },
+    {
+      "request_id": "round-1-48",
+      "total_ms": 47.0788,
+      "provider_elapsed_ms": 43.4127,
+      "overhead_ms": 3.6661
+    },
+    {
+      "request_id": "round-1-49",
+      "total_ms": 47.1485,
+      "provider_elapsed_ms": 43.2079,
+      "overhead_ms": 3.9407
+    },
+    {
+      "request_id": "round-2-0",
+      "total_ms": 73.8778,
+      "provider_elapsed_ms": 68.7586,
+      "overhead_ms": 5.1191
+    },
+    {
+      "request_id": "round-2-1",
+      "total_ms": 73.0038,
+      "provider_elapsed_ms": 67.8846,
+      "overhead_ms": 5.1192
+    },
+    {
+      "request_id": "round-2-2",
+      "total_ms": 72.0662,
+      "provider_elapsed_ms": 67.034,
+      "overhead_ms": 5.0323
+    },
+    {
+      "request_id": "round-2-3",
+      "total_ms": 71.786,
+      "provider_elapsed_ms": 65.7162,
+      "overhead_ms": 6.0698
+    },
+    {
+      "request_id": "round-2-4",
+      "total_ms": 70.6978,
+      "provider_elapsed_ms": 64.7289,
+      "overhead_ms": 5.9689
+    },
+    {
+      "request_id": "round-2-5",
+      "total_ms": 70.151,
+      "provider_elapsed_ms": 63.9038,
+      "overhead_ms": 6.2473
+    },
+    {
+      "request_id": "round-2-6",
+      "total_ms": 69.5762,
+      "provider_elapsed_ms": 62.8257,
+      "overhead_ms": 6.7505
+    },
+    {
+      "request_id": "round-2-7",
+      "total_ms": 68.7265,
+      "provider_elapsed_ms": 61.87,
+      "overhead_ms": 6.8565
+    },
+    {
+      "request_id": "round-2-8",
+      "total_ms": 67.8263,
+      "provider_elapsed_ms": 60.9193,
+      "overhead_ms": 6.9071
+    },
+    {
+      "request_id": "round-2-9",
+      "total_ms": 67.0285,
+      "provider_elapsed_ms": 60.017,
+      "overhead_ms": 7.0115
+    },
+    {
+      "request_id": "round-2-10",
+      "total_ms": 66.2788,
+      "provider_elapsed_ms": 59.1622,
+      "overhead_ms": 7.1166
+    },
+    {
+      "request_id": "round-2-11",
+      "total_ms": 65.6201,
+      "provider_elapsed_ms": 58.2697,
+      "overhead_ms": 7.3505
+    },
+    {
+      "request_id": "round-2-12",
+      "total_ms": 64.9762,
+      "provider_elapsed_ms": 57.607,
+      "overhead_ms": 7.3692
+    },
+    {
+      "request_id": "round-2-13",
+      "total_ms": 64.4284,
+      "provider_elapsed_ms": 56.9498,
+      "overhead_ms": 7.4786
+    },
+    {
+      "request_id": "round-2-14",
+      "total_ms": 63.9099,
+      "provider_elapsed_ms": 56.3748,
+      "overhead_ms": 7.535
+    },
+    {
+      "request_id": "round-2-15",
+      "total_ms": 63.4592,
+      "provider_elapsed_ms": 55.702,
+      "overhead_ms": 7.7572
+    },
+    {
+      "request_id": "round-2-16",
+      "total_ms": 62.8332,
+      "provider_elapsed_ms": 54.9413,
+      "overhead_ms": 7.8919
+    },
+    {
+      "request_id": "round-2-17",
+      "total_ms": 63.24,
+      "provider_elapsed_ms": 54.4664,
+      "overhead_ms": 8.7735
+    },
+    {
+      "request_id": "round-2-18",
+      "total_ms": 62.7605,
+      "provider_elapsed_ms": 53.7479,
+      "overhead_ms": 9.0126
+    },
+    {
+      "request_id": "round-2-19",
+      "total_ms": 62.953,
+      "provider_elapsed_ms": 53.4226,
+      "overhead_ms": 9.5304
+    },
+    {
+      "request_id": "round-2-20",
+      "total_ms": 62.6236,
+      "provider_elapsed_ms": 52.9156,
+      "overhead_ms": 9.708
+    },
+    {
+      "request_id": "round-2-21",
+      "total_ms": 62.2263,
+      "provider_elapsed_ms": 52.2696,
+      "overhead_ms": 9.9568
+    },
+    {
+      "request_id": "round-2-22",
+      "total_ms": 61.6763,
+      "provider_elapsed_ms": 50.7193,
+      "overhead_ms": 10.957
+    },
+    {
+      "request_id": "round-2-23",
+      "total_ms": 60.3899,
+      "provider_elapsed_ms": 50.1956,
+      "overhead_ms": 10.1943
+    },
+    {
+      "request_id": "round-2-24",
+      "total_ms": 60.0044,
+      "provider_elapsed_ms": 49.73,
+      "overhead_ms": 10.2744
+    },
+    {
+      "request_id": "round-2-25",
+      "total_ms": 59.6556,
+      "provider_elapsed_ms": 49.1289,
+      "overhead_ms": 10.5267
+    },
+    {
+      "request_id": "round-2-26",
+      "total_ms": 59.1657,
+      "provider_elapsed_ms": 48.6534,
+      "overhead_ms": 10.5123
+    },
+    {
+      "request_id": "round-2-27",
+      "total_ms": 58.7703,
+      "provider_elapsed_ms": 48.1397,
+      "overhead_ms": 10.6306
+    },
+    {
+      "request_id": "round-2-28",
+      "total_ms": 58.4167,
+      "provider_elapsed_ms": 47.5788,
+      "overhead_ms": 10.8379
+    },
+    {
+      "request_id": "round-2-29",
+      "total_ms": 58.4944,
+      "provider_elapsed_ms": 47.0204,
+      "overhead_ms": 11.4739
+    },
+    {
+      "request_id": "round-2-30",
+      "total_ms": 57.375,
+      "provider_elapsed_ms": 46.5219,
+      "overhead_ms": 10.8531
+    },
+    {
+      "request_id": "round-2-31",
+      "total_ms": 57.1441,
+      "provider_elapsed_ms": 46.0516,
+      "overhead_ms": 11.0924
+    },
+    {
+      "request_id": "round-2-32",
+      "total_ms": 56.9013,
+      "provider_elapsed_ms": 45.3529,
+      "overhead_ms": 11.5484
+    },
+    {
+      "request_id": "round-2-33",
+      "total_ms": 57.0272,
+      "provider_elapsed_ms": 45.5795,
+      "overhead_ms": 11.4477
+    },
+    {
+      "request_id": "round-2-34",
+      "total_ms": 56.5297,
+      "provider_elapsed_ms": 44.8526,
+      "overhead_ms": 11.6771
+    },
+    {
+      "request_id": "round-2-35",
+      "total_ms": 56.0623,
+      "provider_elapsed_ms": 44.2498,
+      "overhead_ms": 11.8125
+    },
+    {
+      "request_id": "round-2-36",
+      "total_ms": 55.6339,
+      "provider_elapsed_ms": 43.6352,
+      "overhead_ms": 11.9988
+    },
+    {
+      "request_id": "round-2-37",
+      "total_ms": 55.5967,
+      "provider_elapsed_ms": 47.9381,
+      "overhead_ms": 7.6586
+    },
+    {
+      "request_id": "round-2-38",
+      "total_ms": 54.9527,
+      "provider_elapsed_ms": 47.3136,
+      "overhead_ms": 7.6391
+    },
+    {
+      "request_id": "round-2-39",
+      "total_ms": 54.9389,
+      "provider_elapsed_ms": 47.528,
+      "overhead_ms": 7.4109
+    },
+    {
+      "request_id": "round-2-40",
+      "total_ms": 54.9072,
+      "provider_elapsed_ms": 49.4148,
+      "overhead_ms": 5.4924
+    },
+    {
+      "request_id": "round-2-41",
+      "total_ms": 51.8588,
+      "provider_elapsed_ms": 45.8504,
+      "overhead_ms": 6.0084
+    },
+    {
+      "request_id": "round-2-42",
+      "total_ms": 51.8424,
+      "provider_elapsed_ms": 45.851,
+      "overhead_ms": 5.9914
+    },
+    {
+      "request_id": "round-2-43",
+      "total_ms": 48.9879,
+      "provider_elapsed_ms": 45.0033,
+      "overhead_ms": 3.9846
+    },
+    {
+      "request_id": "round-2-44",
+      "total_ms": 48.6752,
+      "provider_elapsed_ms": 44.4376,
+      "overhead_ms": 4.2377
+    },
+    {
+      "request_id": "round-2-45",
+      "total_ms": 48.131,
+      "provider_elapsed_ms": 43.5454,
+      "overhead_ms": 4.5856
+    },
+    {
+      "request_id": "round-2-46",
+      "total_ms": 47.7387,
+      "provider_elapsed_ms": 43.2772,
+      "overhead_ms": 4.4615
+    },
+    {
+      "request_id": "round-2-47",
+      "total_ms": 47.7251,
+      "provider_elapsed_ms": 43.2014,
+      "overhead_ms": 4.5237
+    },
+    {
+      "request_id": "round-2-48",
+      "total_ms": 47.077,
+      "provider_elapsed_ms": 42.5051,
+      "overhead_ms": 4.5719
+    },
+    {
+      "request_id": "round-2-49",
+      "total_ms": 47.0204,
+      "provider_elapsed_ms": 42.9675,
+      "overhead_ms": 4.0529
+    },
+    {
+      "request_id": "round-3-0",
+      "total_ms": 83.9058,
+      "provider_elapsed_ms": 76.3106,
+      "overhead_ms": 7.5952
+    },
+    {
+      "request_id": "round-3-1",
+      "total_ms": 83.0198,
+      "provider_elapsed_ms": 75.8271,
+      "overhead_ms": 7.1927
+    },
+    {
+      "request_id": "round-3-2",
+      "total_ms": 82.4,
+      "provider_elapsed_ms": 75.1695,
+      "overhead_ms": 7.2305
+    },
+    {
+      "request_id": "round-3-3",
+      "total_ms": 81.7922,
+      "provider_elapsed_ms": 73.7803,
+      "overhead_ms": 8.0119
+    },
+    {
+      "request_id": "round-3-4",
+      "total_ms": 80.7277,
+      "provider_elapsed_ms": 72.7459,
+      "overhead_ms": 7.9818
+    },
+    {
+      "request_id": "round-3-5",
+      "total_ms": 79.8514,
+      "provider_elapsed_ms": 71.998,
+      "overhead_ms": 7.8534
+    },
+    {
+      "request_id": "round-3-6",
+      "total_ms": 79.1982,
+      "provider_elapsed_ms": 71.0748,
+      "overhead_ms": 8.1234
+    },
+    {
+      "request_id": "round-3-7",
+      "total_ms": 78.3872,
+      "provider_elapsed_ms": 69.9877,
+      "overhead_ms": 8.3994
+    },
+    {
+      "request_id": "round-3-8",
+      "total_ms": 77.3923,
+      "provider_elapsed_ms": 69.3431,
+      "overhead_ms": 8.0492
+    },
+    {
+      "request_id": "round-3-9",
+      "total_ms": 76.936,
+      "provider_elapsed_ms": 68.8192,
+      "overhead_ms": 8.1167
+    },
+    {
+      "request_id": "round-3-10",
+      "total_ms": 76.5903,
+      "provider_elapsed_ms": 68.1614,
+      "overhead_ms": 8.4289
+    },
+    {
+      "request_id": "round-3-11",
+      "total_ms": 76.0462,
+      "provider_elapsed_ms": 67.6782,
+      "overhead_ms": 8.3681
+    },
+    {
+      "request_id": "round-3-12",
+      "total_ms": 75.5399,
+      "provider_elapsed_ms": 66.2911,
+      "overhead_ms": 9.2488
+    },
+    {
+      "request_id": "round-3-13",
+      "total_ms": 74.4097,
+      "provider_elapsed_ms": 65.7864,
+      "overhead_ms": 8.6234
+    },
+    {
+      "request_id": "round-3-14",
+      "total_ms": 74.0312,
+      "provider_elapsed_ms": 65.2594,
+      "overhead_ms": 8.7717
+    },
+    {
+      "request_id": "round-3-15",
+      "total_ms": 73.6946,
+      "provider_elapsed_ms": 64.6863,
+      "overhead_ms": 9.0083
+    },
+    {
+      "request_id": "round-3-16",
+      "total_ms": 73.1949,
+      "provider_elapsed_ms": 64.1597,
+      "overhead_ms": 9.0352
+    },
+    {
+      "request_id": "round-3-17",
+      "total_ms": 72.8389,
+      "provider_elapsed_ms": 63.2471,
+      "overhead_ms": 9.5918
+    },
+    {
+      "request_id": "round-3-18",
+      "total_ms": 72.0323,
+      "provider_elapsed_ms": 62.3571,
+      "overhead_ms": 9.6752
+    },
+    {
+      "request_id": "round-3-19",
+      "total_ms": 71.1449,
+      "provider_elapsed_ms": 60.0908,
+      "overhead_ms": 11.0541
+    },
+    {
+      "request_id": "round-3-20",
+      "total_ms": 69.3451,
+      "provider_elapsed_ms": 57.3903,
+      "overhead_ms": 11.9548
+    },
+    {
+      "request_id": "round-3-21",
+      "total_ms": 66.4581,
+      "provider_elapsed_ms": 54.7962,
+      "overhead_ms": 11.6619
+    },
+    {
+      "request_id": "round-3-22",
+      "total_ms": 63.9266,
+      "provider_elapsed_ms": 51.8703,
+      "overhead_ms": 12.0563
+    },
+    {
+      "request_id": "round-3-23",
+      "total_ms": 61.1405,
+      "provider_elapsed_ms": 50.9237,
+      "overhead_ms": 10.2167
+    },
+    {
+      "request_id": "round-3-24",
+      "total_ms": 60.3123,
+      "provider_elapsed_ms": 50.376,
+      "overhead_ms": 9.9363
+    },
+    {
+      "request_id": "round-3-25",
+      "total_ms": 60.0982,
+      "provider_elapsed_ms": 49.8285,
+      "overhead_ms": 10.2698
+    },
+    {
+      "request_id": "round-3-26",
+      "total_ms": 61.3531,
+      "provider_elapsed_ms": 49.4575,
+      "overhead_ms": 11.8956
+    },
+    {
+      "request_id": "round-3-27",
+      "total_ms": 60.9418,
+      "provider_elapsed_ms": 49.0808,
+      "overhead_ms": 11.861
+    },
+    {
+      "request_id": "round-3-28",
+      "total_ms": 60.224,
+      "provider_elapsed_ms": 48.0192,
+      "overhead_ms": 12.2048
+    },
+    {
+      "request_id": "round-3-29",
+      "total_ms": 59.6747,
+      "provider_elapsed_ms": 47.1201,
+      "overhead_ms": 12.5546
+    },
+    {
+      "request_id": "round-3-30",
+      "total_ms": 58.6819,
+      "provider_elapsed_ms": 46.3087,
+      "overhead_ms": 12.3731
+    },
+    {
+      "request_id": "round-3-31",
+      "total_ms": 58.0562,
+      "provider_elapsed_ms": 45.7231,
+      "overhead_ms": 12.3331
+    },
+    {
+      "request_id": "round-3-32",
+      "total_ms": 57.5762,
+      "provider_elapsed_ms": 45.0755,
+      "overhead_ms": 12.5007
+    },
+    {
+      "request_id": "round-3-33",
+      "total_ms": 56.7542,
+      "provider_elapsed_ms": 44.1318,
+      "overhead_ms": 12.6224
+    },
+    {
+      "request_id": "round-3-34",
+      "total_ms": 56.2834,
+      "provider_elapsed_ms": 42.9323,
+      "overhead_ms": 13.351
+    },
+    {
+      "request_id": "round-3-35",
+      "total_ms": 55.1484,
+      "provider_elapsed_ms": 42.1466,
+      "overhead_ms": 13.0018
+    },
+    {
+      "request_id": "round-3-36",
+      "total_ms": 55.3366,
+      "provider_elapsed_ms": 43.7847,
+      "overhead_ms": 11.5519
+    },
+    {
+      "request_id": "round-3-37",
+      "total_ms": 55.2383,
+      "provider_elapsed_ms": 49.6069,
+      "overhead_ms": 5.6314
+    },
+    {
+      "request_id": "round-3-38",
+      "total_ms": 54.7451,
+      "provider_elapsed_ms": 48.6944,
+      "overhead_ms": 6.0507
+    },
+    {
+      "request_id": "round-3-39",
+      "total_ms": 55.0682,
+      "provider_elapsed_ms": 48.3574,
+      "overhead_ms": 6.7108
+    },
+    {
+      "request_id": "round-3-40",
+      "total_ms": 54.8292,
+      "provider_elapsed_ms": 50.0223,
+      "overhead_ms": 4.8069
+    },
+    {
+      "request_id": "round-3-41",
+      "total_ms": 55.1413,
+      "provider_elapsed_ms": 49.5054,
+      "overhead_ms": 5.6359
+    },
+    {
+      "request_id": "round-3-42",
+      "total_ms": 54.6328,
+      "provider_elapsed_ms": 48.7285,
+      "overhead_ms": 5.9043
+    },
+    {
+      "request_id": "round-3-43",
+      "total_ms": 54.3914,
+      "provider_elapsed_ms": 47.9405,
+      "overhead_ms": 6.4509
+    },
+    {
+      "request_id": "round-3-44",
+      "total_ms": 53.7175,
+      "provider_elapsed_ms": 47.3555,
+      "overhead_ms": 6.362
+    },
+    {
+      "request_id": "round-3-45",
+      "total_ms": 53.259,
+      "provider_elapsed_ms": 46.8008,
+      "overhead_ms": 6.4582
+    },
+    {
+      "request_id": "round-3-46",
+      "total_ms": 52.8196,
+      "provider_elapsed_ms": 45.6971,
+      "overhead_ms": 7.1225
+    },
+    {
+      "request_id": "round-3-47",
+      "total_ms": 51.4517,
+      "provider_elapsed_ms": 44.7583,
+      "overhead_ms": 6.6934
+    },
+    {
+      "request_id": "round-3-48",
+      "total_ms": 51.711,
+      "provider_elapsed_ms": 45.4282,
+      "overhead_ms": 6.2828
+    },
+    {
+      "request_id": "round-3-49",
+      "total_ms": 51.434,
+      "provider_elapsed_ms": 44.8503,
+      "overhead_ms": 6.5837
+    },
+    {
+      "request_id": "round-4-0",
+      "total_ms": 70.6283,
+      "provider_elapsed_ms": 62.3503,
+      "overhead_ms": 8.2781
+    },
+    {
+      "request_id": "round-4-1",
+      "total_ms": 69.7425,
+      "provider_elapsed_ms": 61.8836,
+      "overhead_ms": 7.8588
+    },
+    {
+      "request_id": "round-4-2",
+      "total_ms": 69.1351,
+      "provider_elapsed_ms": 61.2341,
+      "overhead_ms": 7.901
+    },
+    {
+      "request_id": "round-4-3",
+      "total_ms": 68.5264,
+      "provider_elapsed_ms": 59.512,
+      "overhead_ms": 9.0145
+    },
+    {
+      "request_id": "round-4-4",
+      "total_ms": 67.0845,
+      "provider_elapsed_ms": 58.7733,
+      "overhead_ms": 8.3113
+    },
+    {
+      "request_id": "round-4-5",
+      "total_ms": 66.4152,
+      "provider_elapsed_ms": 58.1251,
+      "overhead_ms": 8.2901
+    },
+    {
+      "request_id": "round-4-6",
+      "total_ms": 65.9545,
+      "provider_elapsed_ms": 57.3587,
+      "overhead_ms": 8.5958
+    },
+    {
+      "request_id": "round-4-7",
+      "total_ms": 65.2783,
+      "provider_elapsed_ms": 56.6051,
+      "overhead_ms": 8.6732
+    },
+    {
+      "request_id": "round-4-8",
+      "total_ms": 64.7345,
+      "provider_elapsed_ms": 55.8939,
+      "overhead_ms": 8.8405
+    },
+    {
+      "request_id": "round-4-9",
+      "total_ms": 64.1868,
+      "provider_elapsed_ms": 55.439,
+      "overhead_ms": 8.7478
+    },
+    {
+      "request_id": "round-4-10",
+      "total_ms": 63.792,
+      "provider_elapsed_ms": 54.8608,
+      "overhead_ms": 8.9311
+    },
+    {
+      "request_id": "round-4-11",
+      "total_ms": 63.3148,
+      "provider_elapsed_ms": 54.2497,
+      "overhead_ms": 9.065
+    },
+    {
+      "request_id": "round-4-12",
+      "total_ms": 62.8681,
+      "provider_elapsed_ms": 53.5356,
+      "overhead_ms": 9.3324
+    },
+    {
+      "request_id": "round-4-13",
+      "total_ms": 62.3297,
+      "provider_elapsed_ms": 52.9634,
+      "overhead_ms": 9.3662
+    },
+    {
+      "request_id": "round-4-14",
+      "total_ms": 61.8947,
+      "provider_elapsed_ms": 52.4787,
+      "overhead_ms": 9.4159
+    },
+    {
+      "request_id": "round-4-15",
+      "total_ms": 61.5744,
+      "provider_elapsed_ms": 51.6875,
+      "overhead_ms": 9.8869
+    },
+    {
+      "request_id": "round-4-16",
+      "total_ms": 61.1201,
+      "provider_elapsed_ms": 51.253,
+      "overhead_ms": 9.8671
+    },
+    {
+      "request_id": "round-4-17",
+      "total_ms": 60.6403,
+      "provider_elapsed_ms": 50.7766,
+      "overhead_ms": 9.8637
+    },
+    {
+      "request_id": "round-4-18",
+      "total_ms": 60.3861,
+      "provider_elapsed_ms": 49.6605,
+      "overhead_ms": 10.7255
+    },
+    {
+      "request_id": "round-4-19",
+      "total_ms": 59.3301,
+      "provider_elapsed_ms": 49.1222,
+      "overhead_ms": 10.2079
+    },
+    {
+      "request_id": "round-4-20",
+      "total_ms": 58.9326,
+      "provider_elapsed_ms": 48.5536,
+      "overhead_ms": 10.379
+    },
+    {
+      "request_id": "round-4-21",
+      "total_ms": 58.4652,
+      "provider_elapsed_ms": 48.0607,
+      "overhead_ms": 10.4045
+    },
+    {
+      "request_id": "round-4-22",
+      "total_ms": 58.0868,
+      "provider_elapsed_ms": 47.3996,
+      "overhead_ms": 10.6872
+    },
+    {
+      "request_id": "round-4-23",
+      "total_ms": 57.6212,
+      "provider_elapsed_ms": 46.692,
+      "overhead_ms": 10.9292
+    },
+    {
+      "request_id": "round-4-24",
+      "total_ms": 57.0463,
+      "provider_elapsed_ms": 46.195,
+      "overhead_ms": 10.8513
+    },
+    {
+      "request_id": "round-4-25",
+      "total_ms": 58.5408,
+      "provider_elapsed_ms": 45.7339,
+      "overhead_ms": 12.8069
+    },
+    {
+      "request_id": "round-4-26",
+      "total_ms": 58.0161,
+      "provider_elapsed_ms": 45.0589,
+      "overhead_ms": 12.9572
+    },
+    {
+      "request_id": "round-4-27",
+      "total_ms": 57.579,
+      "provider_elapsed_ms": 44.5573,
+      "overhead_ms": 13.0217
+    },
+    {
+      "request_id": "round-4-28",
+      "total_ms": 57.205,
+      "provider_elapsed_ms": 44.0442,
+      "overhead_ms": 13.1608
+    },
+    {
+      "request_id": "round-4-29",
+      "total_ms": 56.715,
+      "provider_elapsed_ms": 43.4398,
+      "overhead_ms": 13.2752
+    },
+    {
+      "request_id": "round-4-30",
+      "total_ms": 56.2642,
+      "provider_elapsed_ms": 43.2414,
+      "overhead_ms": 13.0229
+    },
+    {
+      "request_id": "round-4-31",
+      "total_ms": 55.8763,
+      "provider_elapsed_ms": 42.7402,
+      "overhead_ms": 13.1362
+    },
+    {
+      "request_id": "round-4-32",
+      "total_ms": 55.4795,
+      "provider_elapsed_ms": 42.3694,
+      "overhead_ms": 13.1101
+    },
+    {
+      "request_id": "round-4-33",
+      "total_ms": 56.207,
+      "provider_elapsed_ms": 44.2236,
+      "overhead_ms": 11.9834
+    },
+    {
+      "request_id": "round-4-34",
+      "total_ms": 56.7843,
+      "provider_elapsed_ms": 45.1741,
+      "overhead_ms": 11.6102
+    },
+    {
+      "request_id": "round-4-35",
+      "total_ms": 57.2001,
+      "provider_elapsed_ms": 50.7409,
+      "overhead_ms": 6.4592
+    },
+    {
+      "request_id": "round-4-36",
+      "total_ms": 56.4031,
+      "provider_elapsed_ms": 49.1208,
+      "overhead_ms": 7.2823
+    },
+    {
+      "request_id": "round-4-37",
+      "total_ms": 56.0486,
+      "provider_elapsed_ms": 48.6202,
+      "overhead_ms": 7.4284
+    },
+    {
+      "request_id": "round-4-38",
+      "total_ms": 55.6464,
+      "provider_elapsed_ms": 48.1615,
+      "overhead_ms": 7.4849
+    },
+    {
+      "request_id": "round-4-39",
+      "total_ms": 55.9174,
+      "provider_elapsed_ms": 49.81,
+      "overhead_ms": 6.1074
+    },
+    {
+      "request_id": "round-4-40",
+      "total_ms": 55.4586,
+      "provider_elapsed_ms": 49.3776,
+      "overhead_ms": 6.0809
+    },
+    {
+      "request_id": "round-4-41",
+      "total_ms": 55.175,
+      "provider_elapsed_ms": 48.7922,
+      "overhead_ms": 6.3828
+    },
+    {
+      "request_id": "round-4-42",
+      "total_ms": 54.7539,
+      "provider_elapsed_ms": 48.2471,
+      "overhead_ms": 6.5068
+    },
+    {
+      "request_id": "round-4-43",
+      "total_ms": 54.1476,
+      "provider_elapsed_ms": 47.4772,
+      "overhead_ms": 6.6705
+    },
+    {
+      "request_id": "round-4-44",
+      "total_ms": 53.311,
+      "provider_elapsed_ms": 46.6147,
+      "overhead_ms": 6.6963
+    },
+    {
+      "request_id": "round-4-45",
+      "total_ms": 52.7354,
+      "provider_elapsed_ms": 45.7908,
+      "overhead_ms": 6.9446
+    },
+    {
+      "request_id": "round-4-46",
+      "total_ms": 52.6324,
+      "provider_elapsed_ms": 45.6417,
+      "overhead_ms": 6.9907
+    },
+    {
+      "request_id": "round-4-47",
+      "total_ms": 51.3519,
+      "provider_elapsed_ms": 44.6095,
+      "overhead_ms": 6.7424
+    },
+    {
+      "request_id": "round-4-48",
+      "total_ms": 51.2541,
+      "provider_elapsed_ms": 44.877,
+      "overhead_ms": 6.377
+    },
+    {
+      "request_id": "round-4-49",
+      "total_ms": 50.9207,
+      "provider_elapsed_ms": 44.427,
+      "overhead_ms": 6.4937
+    }
+  ]
+}

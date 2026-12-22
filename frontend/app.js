@@ -1,0 +1,99 @@
+const $ = id => document.getElementById(id);
+const set = (id, value) => { $(id).textContent = value; };
+const adminHeaders = () => ({"Authorization":"Bearer "+$("admin").value,"Content-Type":"application/json"});
+async function json(path, options={}, attempts=1) {
+  let last;
+  for(let i=0;i<attempts;i++){
+    try {
+      const response=await fetch(path,options);
+      if([502,503,504].includes(response.status))throw Error("Backend is starting");
+      const data=await response.json();
+      if(!response.ok)throw Error(data.error?.message || data.detail || "HTTP "+ response.status);
+      return data;
+    } catch(e){last=e; if(i+1<attempts) await new Promise(r=>setTimeout(r,Math.min(5000,1000*(i+1))));}
+  }
+  throw last;
+}
+async function health() {
+  try { let h=await json("/healthz",{},12);set("health",h.status==="ok"?"Gateway ready · "+h.providers+" providers":"Unavailable");}
+  catch {set("health","Gateway unavailable — retry later");}
+}
+function table(container, headers, rows) {
+  const t=document.createElement("table"), th=document.createElement("tr");
+  for(const h of headers){const cell=document.createElement("th");cell.textContent=h;th.appendChild(cell);}
+  t.appendChild(th);
+  for(const row of rows){const tr=document.createElement("tr");for(const v of row){const td=document.createElement("td");td.textContent=v;tr.appendChild(td);}t.appendChild(tr);}
+  $(container).replaceChildren(t);
+}
+let loadedTeams=[];
+function fillTeam(){
+  const team=loadedTeams.find(x=>x.id===$("team-select").value);
+  if(!team)return;
+  $("edit-budget").value=team.budget_inr;$("edit-rpm").value=team.rpm;
+  $("edit-policy").value=team.policy;$("edit-blocked").value=team.blocked.join(", ");
+}
+async function refresh(){
+  try{
+    const [s,t,r]=await Promise.all([json("/api/admin/stats",{headers:adminHeaders()}),json("/api/admin/teams",{headers:adminHeaders()}),json("/api/admin/traces",{headers:adminHeaders()})]);
+    set("requests",s.requests);set("latency",s.p95_ms.toFixed(1)+" ms");set("errors",(s.error_rate*100).toFixed(1)+"%");
+    set("cache",((s.semantic_hit_rate||0)*100).toFixed(1)+"%");
+    const selected=$("team-select").value;
+    loadedTeams=t.teams;
+    $("team-select").replaceChildren(...t.teams.map(team=>{const o=document.createElement("option");o.value=team.id;o.textContent=team.name;return o;}));
+    if(t.teams.some(x=>x.id===selected))$("team-select").value=selected;
+    fillTeam();
+    table("teams",["Team","Policy","RPM","Budget","Spend"],t.teams.map(x=>[x.name,x.policy,x.rpm,"₹"+x.budget_inr,"₹"+x.spent_inr.toFixed(4)]));
+    table("traces",["ID","Provider","HTTP","Latency","Tokens","Cost","Fallback"],r.traces.map(x=>[x.id.slice(0,8),x.provider,x.status,x.latency_ms+"ms",x.prompt_tokens+x.completion_tokens+x.embedding_tokens,"₹"+(x.cost_micro_inr/1e6).toFixed(4),x.fallback?"Yes":"No"]));
+    set("status","Connected. No raw chat payloads are displayed in traces.");
+  } catch(e){set("status",e.message);}
+}
+$("connect").onclick=refresh;$("refresh").onclick=refresh;
+$("team-form").onsubmit=async e=>{
+  e.preventDefault();
+  const data=Object.fromEntries(new FormData(e.target));
+  data.rpm=Number(data.rpm);data.budget_inr=Number(data.budget_inr);data.blocked_topics=data.blocked_topics.split(",").map(x=>x.trim()).filter(Boolean);
+  try{
+    const r=await json("/api/admin/teams",{method:"POST",headers:adminHeaders(),body:JSON.stringify(data)});
+    set("key-result",r.api_key);$("team-key").value=r.api_key;await refresh();
+  }catch(e){set("key-result",e.message);}
+};
+$("team-select").onchange=fillTeam;
+$("update-team-form").onsubmit=async e=>{
+  e.preventDefault();const id=$("team-select").value;
+  if(!id)return;
+  try {
+    await json("/api/admin/teams/"+encodeURIComponent(id),{method:"PATCH",headers:adminHeaders(),
+      body:JSON.stringify({budget_inr:Number($("edit-budget").value),rpm:Number($("edit-rpm").value),policy:$("edit-policy").value,blocked_topics:$("edit-blocked").value.split(",").map(x=>x.trim()).filter(Boolean)})});
+    await refresh();
+  }catch(e){set("status",e.message);}
+};
+$("rotate-key").onclick=async()=>{
+  const id=$("team-select").value;
+  if(!id||!confirm("Rotate this team's API key? Existing keys will stop working."))return;
+  try {let r=await json("/api/admin/teams/"+encodeURIComponent(id)+"/rotate-key",{method:"POST",headers:adminHeaders()});
+    set("key-result",r.api_key);$("team-key").value=r.api_key;await refresh();
+  }catch(e){set("status",e.message);}
+};
+$("play-form").onsubmit=async e=>{
+  e.preventDefault();const button=e.target.querySelector("button");button.disabled=true;set("answer","Requesting gateway…");
+  const headers={"Authorization":"Bearer "+$("team-key").value,"Content-Type":"application/json"};
+  if($("chaos").value)headers["X-Tomato-Chaos"]="fail-provider="+$("chaos").value;
+  const stream=$("stream").checked;
+  try{
+    const r=await fetch("/v1/chat/completions",{method:"POST",headers,body:JSON.stringify({model:$("model").value,messages:[{role:"user",content:$("prompt").value}],stream,max_tokens:256})});
+    if(!r.ok)throw Error((await r.json()).error?.message || "HTTP "+r.status);
+    set("route","Provider "+(r.headers.get("X-Nexus-Provider")||"cache")+" · fallback "+(r.headers.get("X-Nexus-Fallback")||"false"));
+    if(!stream){const data=await r.json();set("answer",data.choices[0].message.content||JSON.stringify(data,null,2));}
+    else{
+      const reader=r.body.getReader(),decoder=new TextDecoder();let current="",buffer="";
+      set("answer","");
+      while(true){const {done,value}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});
+        const lines=buffer.split("\n");buffer=lines.pop();
+        for(const l of lines){if(!l.startsWith("data:"))continue;const raw=l.slice(5).trim();if(!raw||raw==="[DONE]")continue;
+          try{const ev=JSON.parse(raw);if(ev.error){current+="\n"+ev.error.message;continue}current+=ev.choices?.[0]?.delta?.content||"";set("answer",current);}catch{}}
+      }
+    }
+    if($("admin").value) await refresh();
+  }catch(e){set("answer",e.message);}finally{button.disabled=false;}
+};
+health();

@@ -1,0 +1,51 @@
+# Architecture and design decisions
+
+```mermaid
+flowchart LR
+  Client --> Gateway["Gateway · FastAPI, async HTTP"]
+  Agent["Refund reference app (separate process)"] --> Gateway
+  Gateway --> Policy["Auth + PII + budget reservation"]
+  Policy --> Router["Policy router + circuit breaker"]
+  Router --> Gemini["Gemini API"]
+  Router --> Groq["Groq API"]
+  Gateway --> Queue["Bounded nonblocking trace queue"]
+  Queue --> TraceWorker["Background worker"]
+  Gateway --> Database["PostgreSQL teams, keys, quotas"]
+  TraceWorker --> Database
+  Control["Independent control plane + admin frontend"] -.-> Database
+  Eval["Queued prompt evaluation runner"] -.-> Gateway
+```
+
+## Why FastAPI instead of the initial Go/Python/Next.js proposal?
+One language reduces implementation and walkthrough complexity within the five-day deadline. Async HTTPX streams without buffering the entire response. 50-concurrent-stream overhead must be measured independently, not assumed. Services share contracts rather than internal provider secrets.
+
+## Hot path
+1. Parse a bounded body; hash team keys for lookup.
+2. Apply topic policy and redact sensitive text before provider calls.
+3. Reserve the maximum planned cost/tokens for bounded attempts. Release the reservation and settle exactly when provider usage is present; unknown usage receives a conservative estimate flagged in the trace.
+4. Sort providers by configured policy; permit one half-open probe after cooldown. Chaos simulates a single request failure without poisoning the global circuit.
+5. Before the first SSE event reaches the client, eligible failures can go to another provider. After bytes have been streamed, do not replay the request; report partial failure.
+6. Enqueue metadata without blocking the request. No prompts, raw keys, provider response bodies, or tool arguments enter traces.
+
+## Data model
+- Tenant, hashed API key, fixed-minute request window.
+- Global/team ceilings with spent, reserved, tokens, reserved tokens.
+- Reservation ledger (unique ID) for idempotent settlement and concurrency across instances.
+- Trace inbox and trace rows contain metadata only.
+- Cache namespace hashes team, route, model, prior conversation and request settings before cosine/vector comparison.
+- Prompt registry, datasets and eval jobs have an optional single-worker PostgreSQL registry adapter (migration 002). Queued jobs recover on startup; running jobs become interrupted rather than silently incurring duplicate provider charges. The migration and deployed adapter still need integration verification.
+
+## Key trade-offs and remaining risks
+- In-memory adapter and cache are process-local; never claim distributed correctness from local tests. PostgreSQL transactions lock the global row then the specific team row, avoiding inconsistent lock ordering. At high traffic the single global row becomes a throughput bottleneck; consider partitioned reservations and Redis scripts after proving correctness.
+- A request denied before provider contact does not spend tokens. Upstream missing usage is flagged and conservatively estimated, not represented as exact. Stale reservation handling needs durable reconciliation before production.
+- Semantic caching only attempts deterministic, non-stream, non-tool, non-personal, non-dynamic requests. A high similarity threshold, number/negation checks and lexical overlap reduce risk but cannot prove semantic equivalence.
+- Schema streaming is explicitly unsupported in this milestone: return a clear 400 rather than expose unvalidated structured output.
+- The reference agent uses synthetic orders only. Its server checks customer ownership, refund eligibility and explicit order-specific confirmation; tool-call arguments cannot authorize real money movement.
+- The permanent deployment must stay available until 31 January; use static frontend, wakeable API and separate testable components, accounting for free-tier cold starts and quotas.
+
+## Official integration references
+- Gemini OpenAI-compatible API: https://ai.google.dev/gemini-api/docs/openai
+- Groq OpenAI compatibility: https://console.groq.com/docs/openai
+- Groq deployed models: https://console.groq.com/docs/models
+- Neon plans: https://neon.com/docs/introduction/plans
+- Render free services: https://render.com/docs/free

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tomato Nexus · AI Control Plane</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav><div class="brand"><span class="mark">N</span> TOMATO <b>NEXUS</b></div><span>AI CONTROL PLANE</span><span id="health" class="pill">Connecting…</span></nav>
+<main>
+<header><p class="eyebrow">ENTERPRISE AI INFRASTRUCTURE · INDIA AI OPEN</p><h1>One gateway.<br><em>Forty teams.</em></h1><p>Unified model routing, budget controls, privacy protection and observability. The numbers below come from actual gateway responses.</p></header>
+<section class="panel"><div class="panel-head"><h2>Secure admin access</h2><span>ADMIN KEY STAYS IN MEMORY</span></div><div class="inline"><input id="admin" type="password" placeholder="Enter admin key" autocomplete="off"><button id="connect">Connect</button></div><small id="status" role="status">Dashboard metrics require an authorized key.</small></section>
+<div class="metrics"><article><span>Requests</span><b id="requests">—</b></article><article><span>p95 latency</span><b id="latency">—</b></article><article><span>Error rate</span><b id="errors">—</b></article><article><span>Semantic cache</span><b id="cache">—</b></article></div>
+<div class="grid">
+<section class="panel"><div class="panel-head"><h2>Teams & budgets</h2><span>ATOMIC RESERVATIONS</span></div>
+<form id="team-form">
+<label>Team name<input name="name" required placeholder="Customer support"></label>
+<div class="inline"><label>INR ceiling<input name="budget_inr" type="number" min="0" value="20"></label><label>RPM<input name="rpm" type="number" min="1" max="600" value="20"></label></div>
+<label>Routing policy<select name="policy"><option>cheapest</option><option>fastest</option><option>best_quality</option></select></label>
+<label>Blocked topics, comma separated<input name="blocked_topics" placeholder="restricted topic"></label>
+<button>Create team & issue key</button>
+</form><small>New team API key is shown once below and never stored in the browser.</small><pre id="key-result">No key issued.</pre><div id="teams"></div>
+<details><summary>Manage an existing team</summary>
+<form id="update-team-form">
+<label>Team<select id="team-select" required></select></label>
+<div class="inline"><label>INR ceiling<input id="edit-budget" type="number" min="0" required></label><label>RPM<input id="edit-rpm" type="number" min="1" max="600" required></label></div>
+<label>Policy<select id="edit-policy"><option>cheapest</option><option>fastest</option><option>best_quality</option></select></label>
+<label>Blocked topics<input id="edit-blocked"></label>
+<button>Save policy</button><button type="button" id="rotate-key">Rotate API key</button>
+</form></details></section>
+<section class="panel"><div class="panel-head"><h2>Gateway playground</h2><span>LIVE CHAT / CHAOS</span></div>
+<form id="play-form">
+<label>Team API key<input id="team-key" type="password" required placeholder="tn_…"></label>
+<label>Model or policy<input id="model" value="auto"></label>
+<label>Simulate failure<select id="chaos"><option value="">None</option><option value="gemini">Gemini</option><option value="groq">Groq</option></select></label>
+<label>Prompt<textarea id="prompt" required>Explain why a circuit breaker is useful in one sentence.</textarea></label>
+<label class="check"><input id="stream" type="checkbox" checked> Stream (SSE)</label><button>Send request</button>
+</form><div id="route"></div><pre id="answer">Awaiting request.</pre></section></div>
+<section class="panel"><div class="panel-head"><h2>Trace explorer</h2><span>NO RAW PROMPTS OR KEYS</span></div><button id="refresh">Refresh live metrics</button><div id="traces" class="scroller"></div></section>
+<footer>Current implementation · Tomato Nexus · All test results are identified by environment.</footer>
+</main><script src="app.js"></script>
+</body></html>
