@@ -157,3 +157,21 @@ $("refund-form").onsubmit=async e=>{
     set("refund-result",JSON.stringify(data,null,2));
   }catch(e){set("refund-result",e.message);}finally{button.disabled=false;}
 };
+
+// Public evidence is static markup. These controls only switch visible panels: no fetch or mutation.
+function showEvidence(prefix,steps,selected,statusId,label){
+  if(!steps.includes(selected))return;
+  for(const step of steps){
+    $(prefix+"-"+step).hidden=step!==selected;
+    $(prefix+"-btn-"+step).setAttribute("aria-pressed",String(step===selected));
+  }
+  set(statusId,label);
+}
+const evidenceSteps=["routing","eval","refund","benchmark"];
+const evidenceLabels={routing:"Showing 01 · Routing & fallback.",eval:"Showing 02 · Prompt evaluation.",refund:"Showing 03 · Safe refunds.",benchmark:"Showing 04 · Benchmarks."};
+for(const step of evidenceSteps){$("evidence-btn-"+step).onclick=()=>showEvidence("evidence",evidenceSteps,step,"evidence-status",evidenceLabels[step]);}
+showEvidence("evidence",evidenceSteps,"routing","evidence-status",evidenceLabels.routing);
+const refundEvidenceSteps=["lookup","unconfirmed","confirmed","duplicate"];
+const refundEvidenceLabels={lookup:"Showing recorded lookup.",unconfirmed:"Showing recorded denial without confirmation.",confirmed:"Showing recorded synthetic refund success.",duplicate:"Showing recorded duplicate prevention."};
+for(const step of refundEvidenceSteps){$("refund-evidence-btn-"+step).onclick=()=>showEvidence("refund-evidence",refundEvidenceSteps,step,"refund-evidence-status",refundEvidenceLabels[step]);}
+showEvidence("refund-evidence",refundEvidenceSteps,"lookup","refund-evidence-status",refundEvidenceLabels.lookup);

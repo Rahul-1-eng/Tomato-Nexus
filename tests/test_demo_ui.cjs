@@ -9,7 +9,7 @@ const html=fs.readFileSync(path.resolve(__dirname,"../frontend/index.html"),"utf
 
 function fixture() {
   const calls=[],elements=new Map(),button={disabled:false};
-  for(const match of html.matchAll(/id="([^"]+)"/g))elements.set(match[1],{value:"",checked:false,textContent:"",querySelector:()=>button});
+  for(const match of html.matchAll(/id="([^"]+)"/g))elements.set(match[1],{value:"",checked:false,textContent:"",hidden:false,attributes:{},setAttribute(name,value){this.attributes[name]=value;},querySelector:()=>button});
   const get=id=>{assert.ok(elements.has(id),"unexpected DOM id "+id);return elements.get(id);};
   let reply;
   const fetch=async (url,options={})=>{
@@ -91,3 +91,75 @@ for(const [code,fragment] of [
     assert.equal(f.calls.length,2);
   });
 }
+
+test("public evidence appears before admin and existing playground, with no credential requirement",()=>{
+  assert.ok(html.indexOf('id="recruiter-demo"')<html.indexOf('id="admin"'));
+  assert.ok(html.indexOf('id="recruiter-demo"')<html.indexOf('id="playground"'));
+  const evidence=html.slice(html.indexOf('id="recruiter-demo"'),html.indexOf('<section class="panel demo-guide"'));
+  assert.match(evidence,/no key required/i);
+  assert.match(evidence,/recorded test results, not new provider requests/);
+  assert.doesNotMatch(evidence,/<(?:form|input|textarea)\b/i);
+  assert.doesNotMatch(evidence,/trace_id|team_id|job_id|api_key|tn_[a-zA-Z0-9_-]{16,}/);
+  assert.match(evidence,/docs\/public-demo-evidence\.md/);
+});
+
+test("public evidence scenarios switch only local state and preserve existing key fields",()=>{
+  const f=fixture(),steps=["routing","eval","refund","benchmark"];
+  f.get("team-key").value="tn_fixture_key";
+  f.get("admin").value="admin_fixture";
+  assert.equal(f.get("evidence-routing").hidden,false);
+  assert.equal(f.get("evidence-eval").hidden,true);
+  for(const step of steps){
+    f.get("evidence-btn-"+step).onclick();
+    for(const candidate of steps){
+      assert.equal(f.get("evidence-"+candidate).hidden,candidate!==step);
+      assert.equal(f.get("evidence-btn-"+candidate).attributes["aria-pressed"],String(candidate===step));
+    }
+  }
+  assert.equal(f.calls.length,1,"only pre-existing health check is permitted");
+  assert.equal(f.calls[0].url,"/healthz");
+  assert.equal(f.get("team-key").value,"tn_fixture_key");
+  assert.equal(f.get("admin").value,"admin_fixture");
+});
+
+test("recorded refund replay shows confirmation and duplicate denial without submitting",()=>{
+  const f=fixture(),steps=["lookup","unconfirmed","confirmed","duplicate"];
+  f.get("evidence-btn-refund").onclick();
+  for(const step of steps){
+    f.get("refund-evidence-btn-"+step).onclick();
+    for(const candidate of steps){
+      assert.equal(f.get("refund-evidence-"+candidate).hidden,candidate!==step);
+      assert.equal(f.get("refund-evidence-btn-"+candidate).attributes["aria-pressed"],String(candidate===step));
+    }
+  }
+  assert.match(f.get("refund-evidence-status").textContent,/duplicate prevention/);
+  assert.equal(f.calls.length,1);
+  assert.match(html,/explicit_confirmation_required/);
+  assert.match(html,/mock_refunded/);
+  assert.match(html,/No second refund tool result was recorded/);
+  assert.match(html,/No real funds moved/);
+});
+
+test("recorded prompt matrix presents all four observed scores and sample caveat",()=>{
+  assert.match(html,/data-eval="gemini-v1"[\s\S]*?<td>2\/2<\/td><td>100%<\/td>/);
+  assert.match(html,/data-eval="groq-v1"[\s\S]*?<td>1\/2<\/td><td>50%<\/td>/);
+  assert.match(html,/data-eval="gemini-v2"[\s\S]*?<td>2\/2<\/td><td>100%<\/td>/);
+  assert.match(html,/data-eval="groq-v2"[\s\S]*?<td>2\/2<\/td><td>100%<\/td>/);
+  assert.match(html,/tiny sample cannot establish statistical significance/);
+  assert.match(html,/usage was estimated in all eight cases/);
+});
+
+test("benchmark is a controlled local fixture across all repeated runs, not hosted traffic",()=>{
+  for(const [i,overhead] of ["46.06","27.38","22.42"].entries())assert.match(html,new RegExp('data-bench="run-'+(i+1)+'"><th scope="row">Run '+(i+1)+'</th><td>250/250</td><td>50</td><td>'+overhead.replace(".","\\.")+' ms</td>'));
+  assert.match(html,/750\/750 simulated streams completed/);
+  assert.match(html,/not hosted-network or production-user tests/);
+  assert.match(html,/actual live provider latency/);
+});
+
+test("recorded live fallback results are clearly identified as historical and scope limited",()=>{
+  assert.match(html,/RECORDED LIVE GATEWAY · 22 DEC 2026/);
+  assert.match(html,/HTTP 200 · fallback false/);
+  assert.match(html,/HTTP 200 · fallback true/);
+  assert.match(html,/injected failure for that request only/);
+  assert.match(html,/zero-budget rejection \(429\)/);
+});
