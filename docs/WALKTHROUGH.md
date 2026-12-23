@@ -13,3 +13,19 @@ The participant should be able to trace every important operation; this is prepa
 | 17–20 min | 50-stream benchmark report and architecture | Explain measured versus unverified claims, failure and scaling limits |
 
 Practice explaining: fixed-window rate limiting; deadlock prevention; duplicate settlement; what happens when an SSE stream breaks; why cache similarity is not proof of correctness; what happens if the database is unavailable; how to limit costs and evaluate models fairly. If a production feature has not passed real-provider testing, say so.
+
+## Two-minute live demo (team key only)
+
+The dashboard opens with a public read-only guide. The project owner can privately issue an evaluator key if `ENABLE_EVAL_HOOKS=true` on the deployment. Start with a one-time team allowance of ₹1 nominal cost, 10,000 tokens, and 5 requests/minute. In PowerShell:
+
+```powershell
+$demo = Invoke-RestMethod -Method Post -Uri "https://tomato-nexus-gateway.onrender.com/api/eval/team" -ContentType "application/json" -Body '{"budget_inr":1,"rpm":5,"token_budget":10000}'
+$demo.api_key
+```
+
+1. Paste the issued team key into Gateway playground only. Never paste the owner’s admin or provider keys. Select **Load normal sample**, then **Send request**. Expected route: Gemini, fallback false, if it is available.
+2. Select **Load failover sample**, then **Send request**. With evaluation hooks enabled and Groq available, expect Groq, fallback true. The failure injection applies only to that request, not the deployment. Samples merely fill fields and preserve the provided team key, never mint teams or send requests.
+3. If the request is rejected with 429, the dashboard maps the gateway error code to team rate, tokens, cost, or shared limits. Rate limits may resolve next minute. The gateway reserves worst-case retries/tool budgets before dispatch. For a team token/cost limit, select a shorter prompt or a smaller output cap, or ask the owner to inspect remaining allowance. A global limit is not solved by another team. No new automatic issuance endpoint or unrestricted public key is included; team slots and global credits are finite. All quoted cost ceilings are nominal accounting, not invoices. Live free-tier hosting may sleep, and configured providers may throttle or become unavailable. Historical results are linked, not fabricated as live output.
+4. Admin-only access remains necessary for team management, traces, prompt registry/evaluation, and the synthetic refund agent. No admin key is needed for the playground.
+
+Frontend fixture tests: run `node --test tests/test_demo_ui.cjs`. They exercise the browser submit handler with mocked responses; they do not claim a new live-provider or browser deployment test.

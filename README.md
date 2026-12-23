@@ -9,6 +9,8 @@ India AI Open · AI Engineer · Scale · Round 2
 
 The Render Free service and actual isolated Neon PostgreSQL admin queries returned HTTP 200 on December 22, 2026. Both real providers are configured and passed a bounded 10/10 live gateway smoke test on December 22. This is a development milestone, not the final competition submission; further scoring, security and readiness checks are planned.
 
+For a two-minute live routing and failover demo, see the [walkthrough](docs/WALKTHROUGH.md#two-minute-live-demo-team-key-only). A bounded evaluator team key is sufficient for the playground; no public admin credentials are included.
+
 ## Current status (engineering milestone)
 This is a work-in-progress, not a completed submission or a claimed competition score. Local regression tests use controlled HTTP fixtures. The deployed service has separately passed real Gemini and Groq gateway checks. The load benchmark uses a controlled provider and memory ledger; a deployed performance benchmark is not claimed.
 

@@ -74,14 +74,40 @@ $("rotate-key").onclick=async()=>{
     set("key-result",r.api_key);$("team-key").value=r.api_key;await refresh();
   }catch(e){set("status",e.message);}
 };
+function loadSample(failover=false){
+  $("model").value="gemini";
+  $("chaos").value=failover?"gemini":"";
+  $("prompt").value="Explain why a payment AI agent must verify authorization before issuing a refund, in one sentence.";
+  $("max-tokens").value="256";
+  $("stream").checked=true;
+  set("sample-status",failover?"Failover sample loaded: Gemini failure is requested; Groq is expected if available. Press Send request to run it.":"Normal sample loaded: Gemini is preferred. Press Send request to run it.");
+}
+$("sample-normal").onclick=()=>loadSample(false);
+$("sample-failover").onclick=()=>loadSample(true);
+function playgroundError(status,data){
+  const code=data?.error?.code;
+  const advice={
+    rate_limit_exceeded:"The team request-rate limit was reached. Wait for the next minute, then try once.",
+    token_budget_exceeded:"The team token allowance cannot cover this request's retry reservation. Try a shorter prompt or lower maximum output tokens; the owner can verify the remaining allowance. The suggested demo starts at 10,000 tokens.",
+    budget_exceeded:"The team's nominal cost ceiling cannot cover this request. Use a shorter prompt or lower output limit; ask the owner to check the remaining allocation.",
+    global_budget_exceeded:"The shared gateway cost ceiling is reached. Ask the owner to review the global ceiling; creating another team will not resolve it.",
+    global_token_budget_exceeded:"The shared gateway token ceiling is reached. Ask the owner to review the global allowance; creating another team will not resolve it.",
+    invalid_api_key:"This team key is invalid or revoked. Obtain the correct team key from the owner (not an admin or provider key)."
+  };
+  if(Object.hasOwn(advice,code))return advice[code];
+  if(status===429)return "A request limit was reached. Check the team rate, token and cost limits with the owner. This is not proof of an outage.";
+  if(status===401)return "Team authentication failed. Enter a valid evaluator team key, not an admin or provider key.";
+  if([502,503,504].includes(status))return "The gateway or provider is temporarily unavailable. Allow the service to start, then retry once.";
+  return data?.error?.message||"HTTP "+status;
+}
 $("play-form").onsubmit=async e=>{
-  e.preventDefault();const button=e.target.querySelector("button");button.disabled=true;set("answer","Requesting gateway…");
+  e.preventDefault();const button=e.target.querySelector("button");button.disabled=true;set("route","");set("answer","Requesting gateway…");
   const headers={"Authorization":"Bearer "+$("team-key").value,"Content-Type":"application/json"};
   if($("chaos").value)headers["X-Tomato-Chaos"]="fail-provider="+$("chaos").value;
   const stream=$("stream").checked;
   try{
-    const r=await fetch("/v1/chat/completions",{method:"POST",headers,body:JSON.stringify({model:$("model").value,messages:[{role:"user",content:$("prompt").value}],stream,max_tokens:256})});
-    if(!r.ok)throw Error((await r.json()).error?.message || "HTTP "+r.status);
+    const r=await fetch("/v1/chat/completions",{method:"POST",headers,body:JSON.stringify({model:$("model").value,messages:[{role:"user",content:$("prompt").value}],stream,max_tokens:Number($("max-tokens").value)})});
+    if(!r.ok){const data=await r.json().catch(()=>null);throw Error(playgroundError(r.status,data));}
     set("route","Provider "+(r.headers.get("X-Nexus-Provider")||"cache")+" · fallback "+(r.headers.get("X-Nexus-Fallback")||"false"));
     if(!stream){const data=await r.json();set("answer",data.choices[0].message.content||JSON.stringify(data,null,2));}
     else{
