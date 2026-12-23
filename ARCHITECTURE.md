@@ -12,6 +12,8 @@ flowchart LR
   Queue --> TraceWorker["Background worker"]
   Gateway --> Database["PostgreSQL teams, keys, quotas"]
   TraceWorker --> Database
+  AdminMCP["Admin-authenticated MCP analytics"] --> Database
+  AdminMCP --> Gateway
   Control["Independent control plane + admin frontend"] -.-> Database
   Eval["Queued prompt evaluation runner"] -.-> Gateway
 ```
@@ -32,8 +34,8 @@ One language reduces implementation and walkthrough complexity within the five-d
 - Global/team ceilings with spent, reserved, tokens, reserved tokens.
 - Reservation ledger (unique ID) for idempotent settlement and concurrency across instances.
 - Trace inbox and trace rows contain metadata only.
-- Cache namespace hashes team, route, model, prior conversation and request settings before cosine/vector comparison.
-- Prompt registry, datasets and eval jobs have an optional single-worker PostgreSQL registry adapter (migration 002). Queued jobs recover on startup; running jobs become interrupted rather than silently incurring duplicate provider charges. The migration passed an isolated branch insert/promotion test; deployed registry integration still needs verification.
+- Cache namespace hashes team, route, model, prior conversation and request settings before cosine/vector comparison. Fallback responses are never inserted into the primary route cache.
+- Prompt registry, datasets and eval jobs have an optional single-worker PostgreSQL registry adapter (migration 002). Queued jobs recover on startup; running jobs become interrupted rather than silently incurring duplicate provider charges. The migration passed an isolated branch insert/promotion test; live registry promotion and two-model evaluation subsequently passed.
 
 ## Key trade-offs and remaining risks
 - In-memory adapter and cache are process-local; never claim distributed correctness from local tests. PostgreSQL transactions lock the global row then the specific team row, avoiding inconsistent lock ordering. At high traffic the single global row becomes a throughput bottleneck; consider partitioned reservations and Redis scripts after proving correctness.
@@ -49,3 +51,6 @@ One language reduces implementation and walkthrough complexity within the five-d
 - Groq deployed models: https://console.groq.com/docs/models
 - Neon plans: https://neon.com/docs/introduction/plans
 - Render free services: https://render.com/docs/free
+
+## Read-only analytics boundary
+MCP exposes nominal spend by team for the previous IST calendar day, gateway trace metrics, and team budgets. Admin bearer authentication is enforced before the protocol handler. It never returns keys or raw prompts. JSON schema validation disables external resource retrieval; request bodies and nesting are bounded.

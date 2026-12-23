@@ -1,0 +1,80 @@
+{
+  "timestamp_utc": "2026-12-22T07:13:58Z",
+  "live_url": "https://tomato-nexus-gateway.onrender.com",
+  "checks": [
+    {
+      "test": "health",
+      "pass": true,
+      "health": {
+        "status": "ok",
+        "providers": 2,
+        "storage": "postgres",
+        "internal_components": 2
+      }
+    },
+    {
+      "test": "providers",
+      "pass": true,
+      "providers": [
+        "gemini",
+        "groq"
+      ]
+    },
+    {
+      "test": "authentication",
+      "pass": true,
+      "status": 401
+    },
+    {
+      "test": "public evaluation team",
+      "pass": true,
+      "status": 200
+    },
+    {
+      "test": "gemini completion",
+      "pass": true,
+      "status": 200,
+      "actual_provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "tokens": 14,
+      "fallback": "false",
+      "cost_micro_inr": "1005"
+    },
+    {
+      "test": "groq completion",
+      "pass": true,
+      "status": 200,
+      "actual_provider": "groq",
+      "model": "openai/gpt-oss-20b",
+      "tokens": 116,
+      "fallback": "false",
+      "cost_micro_inr": "2488"
+    },
+    {
+      "test": "request-scoped fallback",
+      "pass": true,
+      "status": 200,
+      "provider": "groq",
+      "fallback": "true"
+    },
+    {
+      "test": "Groq SSE",
+      "pass": true,
+      "status": 200,
+      "provider": "groq",
+      "event_count": 31
+    },
+    {
+      "test": "blocked topic",
+      "pass": true,
+      "status": 400
+    },
+    {
+      "test": "zero budget",
+      "pass": true,
+      "status": 429
+    }
+  ],
+  "passed": 10,
+  "total": 10
+}

@@ -13,6 +13,8 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 import httpx
 from jsonschema import Draft202012Validator
+from referencing import Registry
+from referencing.exceptions import NoSuchResource
 
 from .config import Settings, settings_from_env
 from .cache import SemanticCache, GeminiEmbedder, context_key
@@ -21,6 +23,7 @@ from .providers import Router, events, extract_usage, open_response, provider_pa
 from .store import LimitError, MemoryStore
 from .postgres_store import PostgresStore
 from .traces import Trace, TracePipeline, PostgresTracePipeline
+from .mcp_analytics import create_mcp
 
 MAX_BODY = 64 * 1024
 MAX_TOKENS = 4096
@@ -44,11 +47,23 @@ async def get_json(request):
         if len(raw) > MAX_BODY:
             raise GatewayError(413, "request_too_large", "Request exceeds 64 KiB")
     try:
-        result = json.loads(raw or b"{}")
-    except (ValueError, UnicodeError):
+        def reject_constant(value):
+            raise ValueError("Nonfinite JSON number")
+        result = json.loads(raw or b"{}", parse_constant=reject_constant)
+    except (ValueError, UnicodeError, RecursionError):
         raise GatewayError(400, "invalid_json", "Invalid JSON body") from None
     if not isinstance(result, dict):
         raise GatewayError(400, "invalid_request", "Expected a JSON object")
+    # Bound nested structures before recursive redaction or schema processing.
+    stack = [(result, 0)]
+    while stack:
+        value, depth = stack.pop()
+        if depth > 32:
+            raise GatewayError(400, "invalid_request", "JSON nesting exceeds 32 levels")
+        if isinstance(value, dict):
+            stack.extend((v, depth + 1) for v in value.values())
+        elif isinstance(value, list):
+            stack.extend((v, depth + 1) for v in value)
     return result
 
 
@@ -64,14 +79,17 @@ def validate_chat(body):
     if not isinstance(messages, list) or not 1 <= len(messages) <= 64:
         raise GatewayError(400, "invalid_messages", "messages must contain 1–64 messages")
     for message in messages:
-        if not isinstance(message, dict) or message.get("role") not in {
+        if not isinstance(message, dict) or not isinstance(message.get("role"), str) or message.get("role") not in {
             "system", "developer", "user", "assistant", "tool"
         }:
             raise GatewayError(400, "invalid_message", "Invalid message role or shape")
         if "content" not in message and not message.get("tool_calls"):
             raise GatewayError(400, "invalid_message", "Message content is required")
-        if isinstance(message.get("content"), list):
+        content = message.get("content")
+        if content is not None and not isinstance(content, str):
             raise GatewayError(400, "unsupported_content", "This version supports text and function calls only")
+        if content is None and (message["role"] != "assistant" or not message.get("tool_calls")):
+            raise GatewayError(400, "invalid_message", "Null content requires assistant tool calls")
     stream = body.get("stream", False)
     if not isinstance(stream, bool) or body.get("n", 1) != 1:
         raise GatewayError(400, "invalid_request", "stream must be boolean and n must be 1")
@@ -89,15 +107,20 @@ def validate_chat(body):
 
 
 def schema_validator(response_format):
-    if not isinstance(response_format, dict) or response_format.get("type") != "json_schema":
+    if response_format is None:
         return None
-    schema = (response_format.get("json_schema") or {}).get("schema")
+    if not isinstance(response_format, dict) or response_format.get("type") not in ("text", "json_object", "json_schema"):
+        raise GatewayError(400, "invalid_schema", "Invalid response format")
+    if response_format["type"] != "json_schema":
+        return None
+    wrapper = response_format.get("json_schema")
+    schema = wrapper.get("schema") if isinstance(wrapper, dict) else None
     if not isinstance(schema, dict):
         raise GatewayError(400, "invalid_schema", "JSON schema object required")
     # Do not resolve remote references from user-controlled schema documents.
     def safe(node):
         if isinstance(node, dict):
-            return all((k != "$ref" or isinstance(v, str) and v.startswith("#")) and safe(v)
+            return all((k not in {"$ref", "$dynamicRef", "$recursiveRef"} or isinstance(v, str) and v.startswith("#")) and safe(v)
                        for k, v in node.items())
         if isinstance(node, list):
             return all(map(safe, node))
@@ -108,7 +131,11 @@ def schema_validator(response_format):
         Draft202012Validator.check_schema(schema)
     except Exception:
         raise GatewayError(400, "invalid_schema", "Invalid JSON schema") from None
-    return Draft202012Validator(schema)
+    # Defense in depth: even a relative reference under a user supplied $id
+    # cannot trigger a filesystem or network request.
+    def no_external_resource(uri):
+        raise NoSuchResource(ref=uri)
+    return Draft202012Validator(schema, registry=Registry(retrieve=no_external_resource))
 
 
 def valid_schema_response(payload, validator):
@@ -117,7 +144,7 @@ def valid_schema_response(payload, validator):
     try:
         text = payload["choices"][0]["message"]["content"]
         return validator.is_valid(json.loads(text))
-    except (KeyError, IndexError, ValueError, TypeError):
+    except (KeyError, IndexError, ValueError, TypeError, RecursionError, NoSuchResource):
         return False
 
 
@@ -132,6 +159,8 @@ def create_app(settings: Settings, transport=None, embedder=None):
         if gemini and settings.embedding_price_micro >= 0:
             embedder = GeminiEmbedder(gemini, settings.embedding_model, settings.embedding_price_micro)
 
+    mcp, mcp_app = create_mcp(store,traces,settings)
+
     @asynccontextmanager
     async def lifespan(app):
         children=[]
@@ -145,7 +174,15 @@ def create_app(settings: Settings, transport=None, embedder=None):
         app.state.client = httpx.AsyncClient(transport=transport,
                                              timeout=httpx.Timeout(settings.request_timeout, connect=8),
                                              limits=httpx.Limits(max_connections=128, max_keepalive_connections=32))
+        mcp_ready=asyncio.Event()
+        mcp_stop=asyncio.Event()
+        async def mcp_lifecycle():
+            async with mcp.session_manager.run():
+                mcp_ready.set()
+                await mcp_stop.wait()
+        mcp_task=asyncio.create_task(mcp_lifecycle())
         try:
+            await asyncio.wait_for(mcp_ready.wait(),timeout=5)
             if children:
                 async with httpx.AsyncClient(timeout=2,trust_env=False) as health_client:
                     for _ in range(40):
@@ -162,6 +199,8 @@ def create_app(settings: Settings, transport=None, embedder=None):
                         raise RuntimeError("Internal services did not become ready")
             yield
         finally:
+            mcp_stop.set()
+            await asyncio.gather(mcp_task,return_exceptions=True)
             if children:
                 from .launch import stop_children
                 await asyncio.to_thread(stop_children,children)
@@ -479,7 +518,7 @@ def create_app(settings: Settings, transport=None, embedder=None):
                             trace.fallback = had_upstream_failure or provider.name != first_provider
                             trace.status = 200
                             outcome = "ok"
-                            if cache_query is not None and cache_vector is not None:
+                            if cache_query is not None and cache_vector is not None and not trace.fallback:
                                 await cache.put(cache_query, cache_vector, result)
                             return JSONResponse(result, headers={"X-Nexus-Provider": provider.name,
                                                                  "X-Nexus-Trace-ID": trace.id,
@@ -552,6 +591,7 @@ def create_app(settings: Settings, transport=None, embedder=None):
             except (httpx.HTTPError,ValueError):
                 raise GatewayError(503,"component_unavailable","Internal service is unavailable") from None
 
+    app.mount("/mcp",mcp_app,name="analytics-mcp")
     frontend = Path(__file__).resolve().parent.parent / "frontend"
     if frontend.is_dir():
         app.mount("/", StaticFiles(directory=frontend, html=True), name="dashboard")

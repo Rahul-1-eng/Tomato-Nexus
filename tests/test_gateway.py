@@ -132,6 +132,27 @@ class GatewayTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(self.calls),2)
         self.assertEqual(json.loads(r.json()["choices"][0]["message"]["content"]),{"answer":"valid"})
 
+    async def test_malformed_inputs_fail_before_upstream(self):
+        h = await self.team()
+        for kwargs in (
+            {"messages":[{"role":[], "content":"x"}]},
+            {"messages":[{"role":"user", "content":{"text":"bad"}}]},
+            {"messages":[{"role":"user", "content":None}]},
+            {"response_format":{"type":"json_schema", "json_schema":"bad"}},
+            {"response_format":{"type":"json_schema", "json_schema":{"schema":{"$dynamicRef":"https://example.invalid/schema"}}}},
+            {"response_format":{"type":"json_schema", "json_schema":{"schema":{"$ref":"https://example.invalid/schema"}}}},
+        ):
+            with self.subTest(kwargs=kwargs):
+                r = await self.call(h, **kwargs)
+                self.assertEqual(r.status_code,400,r.text)
+        r = await self.client.post("/v1/chat/completions",headers=h,content='{"model":"auto","temperature":NaN,"messages":[{"role":"user","content":"test"}]}')
+        self.assertEqual(r.status_code,400,r.text)
+        nested = "x"
+        for _ in range(40):
+            nested = [nested]
+        self.assertEqual((await self.call(h, extra=nested)).status_code,400)
+        self.assertEqual(self.calls, [])
+
     async def test_eval_disabled(self):
         other = create_app(Settings((),False), httpx.MockTransport(lambda req: httpx.Response(500)))
         async with other.router.lifespan_context(other):
@@ -194,6 +215,36 @@ class IntegratedCacheTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(stats["semantic_hit_rate"],.5)
                 listed=(await c.get("/api/admin/teams",headers=h)).json()
                 self.assertNotIn("api_key",str(listed))
+
+    async def test_fallback_does_not_poison_primary_cache(self):
+        calls = []
+        class FixtureEmbedder:
+            def max_cost(self, tokens): return tokens
+            async def embed(self, client, text): return (1., 0.), 3
+        fail = True
+        async def upstream(request):
+            provider = request.url.host.split(".")[0]
+            calls.append(provider)
+            if provider == "gemini" and fail:
+                return httpx.Response(429)
+            return httpx.Response(200,json=completion(provider))
+        app = create_app(Settings((GEMINI,GROQ),True,"admin",retry_delay=0),httpx.MockTransport(upstream),FixtureEmbedder())
+        async with app.router.lifespan_context(app):
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),base_url="http://test") as c:
+                r=await c.post("/api/eval/team",json={})
+                h={"Authorization":"Bearer "+r.json()["api_key"]}
+                body={"model":"auto","temperature":0,"messages":[{"role":"user","content":"Explain binary search using an example"}]}
+                first=await c.post("/v1/chat/completions",headers=h,json=body)
+                self.assertEqual(first.headers["X-Nexus-Fallback"],"true")
+                self.assertEqual(first.headers["X-Nexus-Provider"],"groq")
+                fail=False
+                # A successful primary response must replace the fallback path.
+                self.assertEqual(len(calls),3)
+                second=await c.post("/v1/chat/completions",headers=h,json=body)
+                self.assertNotEqual(second.headers.get("X-Nexus-Cache"),"HIT")
+                self.assertEqual(second.headers["X-Nexus-Provider"],"gemini")
+                third=await c.post("/v1/chat/completions",headers=h,json=body)
+                self.assertEqual(third.headers["X-Nexus-Cache"],"HIT")
 
 class KeyRotationTests(unittest.IsolatedAsyncioTestCase):
     async def test_rotating_team_key_preserves_budget_and_revokes_old_key(self):

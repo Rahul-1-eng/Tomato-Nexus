@@ -1,0 +1,26 @@
+[
+  {
+    "prompt": "Explain binary search using an example.",
+    "status": 200,
+    "cache": "MISS",
+    "cost_micro_inr": "44222",
+    "usage_estimated": "true",
+    "trace_id": "66190e453c5e76e3610ff9a2"
+  },
+  {
+    "prompt": "Explain binary search using an example.",
+    "status": 200,
+    "cache": "HIT",
+    "cost_micro_inr": "1916",
+    "usage_estimated": "true",
+    "trace_id": "f7e2e3a4957bc82fb158d991"
+  },
+  {
+    "prompt": "Explain binary search with an example.",
+    "status": 200,
+    "cache": "HIT",
+    "cost_micro_inr": "1898",
+    "usage_estimated": "true",
+    "trace_id": "bc87d144e46b6e0013cf7e5c"
+  }
+]

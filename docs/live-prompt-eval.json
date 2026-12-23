@@ -1,0 +1,126 @@
+{
+  "job_id": "a1624fd5bb899b5fe077",
+  "status": "complete",
+  "report": [
+    {
+      "version": 1,
+      "model": "gemini",
+      "cases": 2,
+      "accuracy": 1.0,
+      "average_latency_ms": 13084.439999999999,
+      "cost_inr": 0.012816000000000001,
+      "details": [
+        {
+          "correct": true,
+          "requested_model": "gemini",
+          "actual_model": "gemini-3.5-flash-lite",
+          "fallback": false,
+          "latency_ms": 9461.69,
+          "cost_inr": 0.004604,
+          "usage_estimated": true,
+          "trace_id": "fd701ed014a2046e54984d5d"
+        },
+        {
+          "correct": true,
+          "requested_model": "gemini",
+          "actual_model": "gemini-3.5-flash-lite",
+          "fallback": false,
+          "latency_ms": 16707.19,
+          "cost_inr": 0.008212,
+          "usage_estimated": true,
+          "trace_id": "6382a953d3287ad2308bc52c"
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "model": "groq",
+      "cases": 2,
+      "accuracy": 0.5,
+      "average_latency_ms": 892.01,
+      "cost_inr": 0.010565,
+      "details": [
+        {
+          "correct": false,
+          "requested_model": "groq",
+          "actual_model": "openai/gpt-oss-20b",
+          "fallback": false,
+          "latency_ms": 1069.78,
+          "cost_inr": 0.005044,
+          "usage_estimated": true,
+          "trace_id": "6fa7cf5ddc4667a4f04fe078"
+        },
+        {
+          "correct": true,
+          "requested_model": "groq",
+          "actual_model": "openai/gpt-oss-20b",
+          "fallback": false,
+          "latency_ms": 714.24,
+          "cost_inr": 0.005521,
+          "usage_estimated": true,
+          "trace_id": "d992e1561de9b2153b3a1cdf"
+        }
+      ]
+    },
+    {
+      "version": 2,
+      "model": "gemini",
+      "cases": 2,
+      "accuracy": 1.0,
+      "average_latency_ms": 1621.54,
+      "cost_inr": 0.012017,
+      "details": [
+        {
+          "correct": true,
+          "requested_model": "gemini",
+          "actual_model": "gemini-3.5-flash-lite",
+          "fallback": false,
+          "latency_ms": 1303.3,
+          "cost_inr": 0.005599,
+          "usage_estimated": true,
+          "trace_id": "33e83e28fc7b08ae22282ed7"
+        },
+        {
+          "correct": true,
+          "requested_model": "gemini",
+          "actual_model": "gemini-3.5-flash-lite",
+          "fallback": false,
+          "latency_ms": 1939.78,
+          "cost_inr": 0.006418,
+          "usage_estimated": true,
+          "trace_id": "2ed12bdbca7e0e99889efa97"
+        }
+      ]
+    },
+    {
+      "version": 2,
+      "model": "groq",
+      "cases": 2,
+      "accuracy": 1.0,
+      "average_latency_ms": 904.655,
+      "cost_inr": 0.01352,
+      "details": [
+        {
+          "correct": true,
+          "requested_model": "groq",
+          "actual_model": "openai/gpt-oss-20b",
+          "fallback": false,
+          "latency_ms": 933.2,
+          "cost_inr": 0.006488,
+          "usage_estimated": true,
+          "trace_id": "438c71772a6e921560889e13"
+        },
+        {
+          "correct": true,
+          "requested_model": "groq",
+          "actual_model": "openai/gpt-oss-20b",
+          "fallback": false,
+          "latency_ms": 876.11,
+          "cost_inr": 0.007032,
+          "usage_estimated": true,
+          "trace_id": "fff74226342833672abacc26"
+        }
+      ]
+    }
+  ]
+}

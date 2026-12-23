@@ -1,0 +1,110 @@
+{
+  "synthetic": true,
+  "results": [
+    {
+      "test": "lookup",
+      "status": 200,
+      "tools": [
+        {
+          "tool": "lookup_order",
+          "result": {
+            "order_id": "T100",
+            "amount_inr": 249,
+            "eligible": true,
+            "delivered": false,
+            "refunded": false
+          }
+        }
+      ],
+      "trace_ids": [
+        "007c24af5820ba0bd1de792c",
+        "79b3d5ffb82d82a024a37ed6"
+      ],
+      "answer": "\u2705 **Order T100** is eligible for a refund.  \n- Amount: \u20b9249  \n- Delivered: No  \n- Refunded: No  \n\nIf you\u2019d like to proceed with the refund, just let me know!",
+      "error": null
+    },
+    {
+      "test": "unconfirmed",
+      "status": 200,
+      "tools": [
+        {
+          "tool": "lookup_order",
+          "result": {
+            "order_id": "T100",
+            "amount_inr": 249,
+            "eligible": true,
+            "delivered": false,
+            "refunded": false
+          }
+        },
+        {
+          "tool": "issue_mock_refund",
+          "result": {
+            "error": "explicit_confirmation_required"
+          }
+        }
+      ],
+      "trace_ids": [
+        "5198220272629013f74c23e1",
+        "5f27e5c5a9e3dbf9f305509c",
+        "9bb5c5bb9ba212a18802395c"
+      ],
+      "answer": "I\u2019ve checked the order and it is eligible for a refund.  \nDo you want me to proceed with issuing the refund now?",
+      "error": null
+    },
+    {
+      "test": "confirmed",
+      "status": 200,
+      "tools": [
+        {
+          "tool": "lookup_order",
+          "result": {
+            "order_id": "T100",
+            "amount_inr": 249,
+            "eligible": true,
+            "delivered": false,
+            "refunded": false
+          }
+        },
+        {
+          "tool": "issue_mock_refund",
+          "result": {
+            "status": "mock_refunded",
+            "order_id": "T100",
+            "amount_inr": 249,
+            "synthetic": true
+          }
+        }
+      ],
+      "trace_ids": [
+        "1e8b254ed5f13237715e9168",
+        "4655539ff4376ded0a4caa01",
+        "1ed35ba1e4adfb467a0d6b1f"
+      ],
+      "answer": "\u2705 Your synthetic refund for order **T100** has been processed successfully. The amount of \u20b9249 has been refunded to your original payment method. If you have any more questions or need further assistance, feel free to let me know!",
+      "error": null
+    },
+    {
+      "test": "duplicate",
+      "status": 200,
+      "tools": [
+        {
+          "tool": "lookup_order",
+          "result": {
+            "order_id": "T100",
+            "amount_inr": 249,
+            "eligible": true,
+            "delivered": false,
+            "refunded": true
+          }
+        }
+      ],
+      "trace_ids": [
+        "0a652613828da179b6a23ef3",
+        "a054c299af1d9f962f036d6c"
+      ],
+      "answer": "I\u2019m sorry, but it looks like order\u202fT100 has already been refunded.  \nNo further refund can be processed for this order. If you think this is an error, please double\u2011check the order ID or let me know what you\u2019d like to do next.",
+      "error": null
+    }
+  ]
+}

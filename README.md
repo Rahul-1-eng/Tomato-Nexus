@@ -7,10 +7,10 @@ India AI Open · AI Engineer · Scale · Round 2
 
 **Gateway and dashboard:** https://tomato-nexus-gateway.onrender.com
 
-The Render Free service and actual isolated Neon PostgreSQL admin queries returned HTTP 200 on December 22, 2026. Provider authentication and real completions remain pending. This is a development deployment, not the final judging-ready URL yet.
+The Render Free service and actual isolated Neon PostgreSQL admin queries returned HTTP 200 on December 22, 2026. Both real providers are configured and passed a bounded 10/10 live gateway smoke test on December 22. This is a development milestone, not the final competition submission; further scoring, security and readiness checks are planned.
 
 ## Current status (engineering milestone)
-This is a work-in-progress, not a completed submission or a claimed competition score. Local tests use controlled HTTP fixtures, not real paid providers. The production provider keys, public deployment, live evaluation and performance load test still need verification.
+This is a work-in-progress, not a completed submission or a claimed competition score. Local regression tests use controlled HTTP fixtures. The deployed service has separately passed real Gemini and Groq gateway checks. The load benchmark uses a controlled provider and memory ledger; a deployed performance benchmark is not claimed.
 
 - Chat completions API, streaming SSE, function tool declarations and team keys.
 - Policy routing, request-scoped chaos simulation, retries, circuit breaker and fallback before streaming starts.
@@ -22,7 +22,7 @@ This is a work-in-progress, not a completed submission or a claimed competition 
 - Independent control plane with prompt versions, promotion, datasets and queued two-model/two-version evaluation.
 - Functional static admin dashboard for gateway health, team creation, policy and budgets, streaming playground and trace metrics.
 
-The memory adapter is for development only. Two internal team keys are independently scoped and the production gateway uses the isolated PostgreSQL adapter. The control registry migration also passed a temporary-branch synthetic version promotion test; the parent registry was clean after application. The separate Tomato Nexus database schema was applied after synthetic SQL reserve/settle tests on a temporary branch; that branch was removed. The cloud container could not resolve the test endpoint for the Python integration test; live database connectivity and concurrent cross-instance testing remain unverified.
+The memory adapter is for development only. Two internal team keys are independently scoped and the production gateway uses the isolated PostgreSQL adapter. The control registry migration also passed a temporary-branch synthetic version promotion test; the parent registry was clean after application. The separate Tomato Nexus database schema was applied after synthetic SQL reserve/settle tests on a temporary branch; that branch was removed. The cloud container could not resolve the test endpoint for the Python integration test; live PostgreSQL connectivity was separately verified; direct concurrent cross-instance testing remains unverified.
 
 ## Local setup
 
@@ -63,18 +63,18 @@ uvicorn nexus.control:app --host 127.0.0.1 --port 8001
 
 | Requirement | Status |
 | --- | --- |
-| M1 gateway | Implemented locally with controlled provider fixtures; real providers pending |
-| M2 routing/fallback | Implemented locally; live chaos verification pending |
-| M3 budgets/limits | Memory concurrency and isolated SQL settlement verified; direct deployed integration pending |
-| M4 semantic cache | Integrated cache and fixture vector tests pass; live embedding/accounting pending |
-| M5 guardrails/schema repair | Local tests pass; live provider compatibility pending |
-| M6 prompts/evals | Version promotion and four background evaluation combinations tested locally; PostgreSQL registry migration 002 applied; deployed process and live evaluation verification pending |
-| M7 tracing | Async memory pipeline tested; PostgreSQL worker and functional admin dashboard implemented, live persistence pending |
-| M8 refund agent | Local gateway-only mock-order tests pass; deployment pending |
-| G1 Admin UI | Implemented locally; browser and live deployment verification pending |
+| M1 gateway | Live normal completions, both providers and SSE verified; real mock-agent tool calls verified |
+| M2 routing/fallback | Live forced Gemini-to-Groq fallback verified; retry/circuit fixtures pass |
+| M3 budgets/limits | Live PostgreSQL admin reads, public team creation and zero-budget 429 verified; deployed concurrency benchmark pending |
+| M4 semantic cache | Live identical and paraphrased deterministic prompts hit Gemini embedding-based cache; isolation and fallback-cache regression tests pass |
+| M5 guardrails/schema repair | Live blocked topic 400; local PII, schema-repair and malformed input rejection tests pass; further provider schema verification pending |
+| M6 prompts/evals | Version promotion and four background evaluation combinations tested locally; Live version promotion persisted; 2 versions × 2 providers × 2 cases completed, improved prompt 2/2 on both |
+| M7 tracing | Live PostgreSQL trace aggregation and zero dropped/persist-failed in sampled metrics; dashboard implemented |
+| M8 refund agent | Live mock lookup, rejection without confirmation, confirmed synthetic refund and duplicate detection observed |
+| G1 Admin UI | Live dashboard served; team creation/update and key rotation implementation verified locally; browser acceptance pending |
 | G2 | Local controlled benchmark: 250/250 streams complete, p95 overhead 13.14 ms; real host and PostgreSQL benchmark pending |
-| G3 | Bounded synthetic shadow replay script added; no live comparison report yet |
-| Bonus | Hindi digit PII fixtures pass; MCP analytics and A/B pending |
+| G3 | Bounded synthetic shadow replay script added; full live shadow comparison pending |
+| Bonus | Hindi digit PII fixtures pass; protected read-only MCP analytics tested locally, live verification pending; A/B pending |
 
 See [deployment instructions](docs/DEPLOYMENT.md), [walkthrough preparation](docs/WALKTHROUGH.md), [raw benchmark samples](docs/benchmark-local.json), [AI_USAGE.md](AI_USAGE.md) and [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md). Only verified results should be copied into a submission.
 
@@ -92,3 +92,23 @@ Use a separate budget-limited team key: `SHADOW_TEAM_KEY=... python -m scripts.s
 For observability and policy routing, the demonstration ledger uses nominal published paid-tier list prices, not invoices. A deliberately rounded reference conversion of ₹93 per USD is used (RBI reference rate ₹92.3659 on December 18, 2026). Gemini 3.5 Flash-Lite input/output: $0.30/$2.50 per million tokens; Gemini Embedding 2 text input: $0.20; Groq GPT-OSS 20B input/output: $0.17/$0.36. Actual free-tier billing may be zero; nominal consumption remains visible so cost-routing and budgets are meaningfully testable. Rates are configurable, and actual model availability and quotas require provider-account confirmation.
 
 Sources: [Gemini pricing](https://ai.google.dev/gemini-api/docs/pricing), [Groq models/pricing](https://console.groq.com/docs/models), [RBI exchange-rate reference](https://rbi.org.in/).
+
+### Live evidence (22 December)
+
+- [10/10 live gateway smoke checks](docs/live-smoke.json)
+- [Two prompts × two models × two cases](docs/live-prompt-eval.json)
+- [Real semantic cache tests](docs/live-cache-smoke.json)
+- [Synthetic refund agent traces](docs/live-refund-demo.json)
+
+The nominal INR values are not actual invoices. Both provider outputs and agent state are for synthetic evaluation only. The simple two-case evaluation uses expected-substring scoring and is not a general accuracy benchmark.
+
+
+### December 23 checkpoint
+
+- Local regression suite: 20 passing tests, one skipped (isolated PostgreSQL integration branch required).
+- Malformed roles, nested content, nonfinite numbers, excessive nesting and external schema references now fail before any upstream request. Schema validation also uses a registry that never retrieves external resources.
+- Fallback-provider responses are not inserted into the primary provider's semantic cache; the recovery path is covered by a regression test.
+- [Read-only MCP analytics](nexus/mcp_analytics.py) exposes three admin-authenticated tools at `/mcp/` over streamable HTTP; the SDK protocol handshake, list and tool invocation pass locally. Keys remain private.
+- [Day 2 evidence and limitations](docs/DAY2.md).
+
+For the live demo, allow up to a minute for an idle free Render instance to start. The dashboard and health endpoint do not require an admin key; use the bounded public evaluator hook for a temporary team API key. The protected admin panel requires the host operator's own admin credentials. No reusable secret is included in the repository.
