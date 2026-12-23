@@ -9,8 +9,23 @@
 <body>
 <nav><div class="brand"><span class="mark">N</span> TOMATO <b>NEXUS</b></div><span>AI CONTROL PLANE</span><span id="health" class="pill">Connecting…</span></nav>
 <main>
-<header><p class="eyebrow">ENTERPRISE AI INFRASTRUCTURE · INDIA AI OPEN</p><h1>One gateway.<br><em>Forty teams.</em></h1><p>Unified model routing, budget controls, privacy protection and observability. The numbers below come from actual gateway responses.</p></header>
-<section class="panel"><div class="panel-head"><h2>Secure admin access</h2><span>ADMIN KEY STAYS IN MEMORY</span></div><div class="inline"><input id="admin" type="password" placeholder="Enter admin key" autocomplete="off"><button id="connect">Connect</button></div><small id="status" role="status">Dashboard metrics require an authorized key.</small></section>
+<header><p class="eyebrow">ENTERPRISE AI INFRASTRUCTURE · INDIA AI OPEN</p><h1>One gateway.<br><em>Forty teams.</em></h1><p>Unified model routing, budget controls, privacy protection and observability. A single OpenAI-compatible gateway with controlled routing and recovery. Authorized admin metrics come from actual gateway responses.</p></header>
+<section class="panel demo-guide" aria-labelledby="demo-title">
+<div class="panel-head"><h2 id="demo-title">Try the gateway in two minutes</h2><span>LIVE DEMO · EVALUATOR ACCESS</span></div>
+<p>See how one request can reach Gemini, then fail over to Groq when the chosen provider is temporarily unavailable. You can explore the dashboard without a key or review the <a href="https://github.com/Rahul-1-eng/Tomato-Nexus/blob/main/docs/live-dec23.json">recorded live release checks</a> (historical evidence, not a new live result).</p>
+<ol class="demo-steps">
+<li><b>Get a team key.</b> For a live request, use a bounded evaluator key from the project owner. This is not an admin key. Do not paste any provider API keys.</li>
+<li><b>Run a normal request.</b> In the <a href="#playground">gateway playground</a>, load the normal sample, paste your team key privately and press Send request.</li>
+<li><b>Demonstrate recovery.</b> Load the failover sample and send it. When evaluation hooks are enabled and both providers are available, the expected result is Groq with <code>fallback true</code>.</li>
+</ol>
+<p class="demo-note"><b>Budget safeguard:</b> start with a team allowance of ₹1 nominal spend, 10,000 tokens and 5 requests/minute for this short demo. The gateway reserves for possible retries before sending a provider request; a small token budget can reject even a simple prompt. No request is made when you load a sample.</p>
+<details><summary>Project owner: prepare a bounded evaluator key</summary>
+<small>Only when the deployment's evaluation hook is enabled, run this PowerShell command once. Use the key privately; the command does not upload a prompt or grant admin access. Team slots and global budgets are finite, so do not repeatedly create teams to bypass limits.</small>
+<pre class="command">$demo = Invoke-RestMethod -Method Post -Uri "https://tomato-nexus-gateway.onrender.com/api/eval/team" -ContentType "application/json" -Body '{"budget_inr":1,"rpm":5,"token_budget":10000}'
+$demo.api_key</pre>
+<small>The ₹1 ceiling is nominal accounting, not a guarantee of provider billing or always-on availability. Evaluation hooks can be disabled by the deployment owner.</small>
+</details></section>
+<section class="panel"><div class="panel-head"><h2>Secure admin access</h2><span>ADMIN KEY STAYS IN MEMORY</span></div><div class="inline"><input id="admin" type="password" aria-label="Admin key" placeholder="Enter admin key" autocomplete="off"><button id="connect">Connect</button></div><small id="status" role="status">Admin-only: team creation, metrics, traces, prompt evaluation and mock refunds require the authorized admin key. The gateway playground needs only a team key.</small></section>
 <div class="metrics"><article><span>Requests</span><b id="requests">—</b></article><article><span>p95 latency</span><b id="latency">—</b></article><article><span>Error rate</span><b id="errors">—</b></article><article><span>Semantic cache</span><b id="cache">—</b></article></div>
 <div class="grid">
 <section class="panel"><div class="panel-head"><h2>Teams & budgets</h2><span>ATOMIC RESERVATIONS</span></div>
@@ -29,14 +44,18 @@
 <label>Blocked topics<input id="edit-blocked"></label>
 <button>Save policy</button><button type="button" id="rotate-key">Rotate API key</button>
 </form></details></section>
-<section class="panel"><div class="panel-head"><h2>Gateway playground</h2><span>LIVE CHAT / CHAOS</span></div>
+<section class="panel" id="playground"><div class="panel-head"><h2>Gateway playground</h2><span>LIVE CHAT / CHAOS</span></div>
+<small>Team key only. Samples fill the form without sending a request.</small>
+<div class="sample-actions"><button type="button" id="sample-normal">Load normal sample</button><button type="button" id="sample-failover">Load failover sample</button></div>
+<p id="sample-status" class="demo-note" role="status">Choose a sample, or enter your own synthetic prompt.</p>
 <form id="play-form">
-<label>Team API key<input id="team-key" type="password" required placeholder="tn_…"></label>
+<label>Team API key<input id="team-key" type="password" autocomplete="off" required placeholder="tn_…"></label>
 <label>Model or policy<input id="model" value="auto"></label>
 <label>Simulate failure<select id="chaos"><option value="">None</option><option value="gemini">Gemini</option><option value="groq">Groq</option></select></label>
 <label>Prompt<textarea id="prompt" required>Explain why a circuit breaker is useful in one sentence.</textarea></label>
+<label>Maximum output tokens<select id="max-tokens"><option value="64">64 · short reply</option><option value="128" selected>128 · demo reply</option><option value="256">256 · standard reply</option><option value="512">512 · longer reply</option></select></label>
 <label class="check"><input id="stream" type="checkbox" checked> Stream (SSE)</label><button>Send request</button>
-</form><div id="route"></div><pre id="answer">Awaiting request.</pre></section></div>
+</form><div id="route" role="status"></div><pre id="answer" aria-live="polite">Awaiting request.</pre></section></div>
 <section class="panel"><div class="panel-head"><h2>Trace explorer</h2><span>NO RAW PROMPTS OR KEYS</span></div><button id="refresh">Refresh live metrics</button><div id="traces" class="scroller"></div></section>
 <div class="grid">
 <section class="panel"><div class="panel-head"><h2>Prompt lab &amp; evaluation</h2><span>VERSION CONTROL</span></div>
