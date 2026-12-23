@@ -67,14 +67,14 @@ uvicorn nexus.control:app --host 127.0.0.1 --port 8001
 | M2 routing/fallback | Live forced Gemini-to-Groq fallback verified; retry/circuit fixtures pass |
 | M3 budgets/limits | Live PostgreSQL admin reads, public team creation and zero-budget 429 verified; deployed concurrency benchmark pending |
 | M4 semantic cache | Live identical and paraphrased deterministic prompts hit Gemini embedding-based cache; isolation and fallback-cache regression tests pass |
-| M5 guardrails/schema repair | Live blocked topic 400; local PII, schema-repair and malformed input rejection tests pass; further provider schema verification pending |
+| M5 guardrails/schema repair | Live blocked topic 400; local PII, schema-repair and malformed input rejection tests pass; real Gemini strict-schema response verified; Groq strict-schema verification pending |
 | M6 prompts/evals | Version promotion and four background evaluation combinations tested locally; Live version promotion persisted; 2 versions × 2 providers × 2 cases completed, improved prompt 2/2 on both |
 | M7 tracing | Live PostgreSQL trace aggregation and zero dropped/persist-failed in sampled metrics; dashboard implemented |
 | M8 refund agent | Live mock lookup, rejection without confirmation, confirmed synthetic refund and duplicate detection observed |
 | G1 Admin UI | Live dashboard served; team creation/update and key rotation implementation verified locally; browser acceptance pending |
-| G2 | Local controlled benchmark: 250/250 streams complete, p95 overhead 13.14 ms; real host and PostgreSQL benchmark pending |
+| G2 | Local controlled benchmark: 250/250 streams complete, p95 overhead 13.14 ms; three repeat fixture runs (22.42–46.06 ms p95); network and PostgreSQL benchmark pending |
 | G3 | Bounded synthetic shadow replay script added; full live shadow comparison pending |
-| Bonus | Hindi digit PII fixtures pass; protected read-only MCP analytics tested locally, live verification pending; A/B pending |
+| Bonus | Hindi digit PII fixtures pass; protected read-only MCP analytics tested locally; deployed endpoint rejects unauthenticated calls; live authenticated verification pending; A/B pending |
 
 See [deployment instructions](docs/DEPLOYMENT.md), [walkthrough preparation](docs/WALKTHROUGH.md), [raw benchmark samples](docs/benchmark-local.json), [AI_USAGE.md](AI_USAGE.md) and [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md). Only verified results should be copied into a submission.
 
@@ -112,3 +112,9 @@ The nominal INR values are not actual invoices. Both provider outputs and agent 
 - [Day 2 evidence and limitations](docs/DAY2.md).
 
 For the live demo, allow up to a minute for an idle free Render instance to start. The dashboard and health endpoint do not require an admin key; use the bounded public evaluator hook for a temporary team API key. The protected admin panel requires the host operator's own admin credentials. No reusable secret is included in the repository.
+
+### December 23 release evidence
+
+The hardened gateway release is live on Render. The [bounded release check](docs/live-dec23.json) passed 9/9 checks, including actual Gemini JSON-schema output and Groq completion, both without fallback, malformed input rejection and MCP unauthenticated 401. The authenticated MCP tool invocation remains verified locally only.
+
+[All three repeated load-test runs](docs/benchmark-dec23.json) completed 750/750 simulated requests at 50 concurrent streams, with p95 overhead 46.0643, 27.3759 and 22.42 ms respectively. These are controlled in-process fixture measurements, not real-provider or hosted traffic results. All three runs are included rather than selecting the fastest.

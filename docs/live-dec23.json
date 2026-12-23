@@ -1,0 +1,65 @@
+{
+  "timestamp_utc": "2026-12-23T02:51:23.889006+00:00",
+  "live_url": "https://tomato-nexus-gateway.onrender.com",
+  "checks": [
+    {
+      "test": "health",
+      "pass": true,
+      "status": 200,
+      "health": {
+        "status": "ok",
+        "providers": 2,
+        "storage": "postgres",
+        "internal_components": 2
+      }
+    },
+    {
+      "test": "provider list",
+      "pass": true,
+      "status": 200
+    },
+    {
+      "test": "dashboard",
+      "pass": true,
+      "status": 200
+    },
+    {
+      "test": "MCP admin authentication",
+      "pass": true,
+      "status": 401
+    },
+    {
+      "test": "temporary bounded team",
+      "pass": true,
+      "status": 200
+    },
+    {
+      "test": "malformed role rejected",
+      "pass": true,
+      "status": 400
+    },
+    {
+      "test": "external schema reference rejected",
+      "pass": true,
+      "status": 400
+    },
+    {
+      "test": "live Gemini schema",
+      "pass": true,
+      "status": 200,
+      "provider": "gemini",
+      "fallback": "false",
+      "cost_micro_inr": "2921"
+    },
+    {
+      "test": "live Groq completion",
+      "pass": true,
+      "status": 200,
+      "provider": "groq",
+      "fallback": "false",
+      "cost_micro_inr": "2390"
+    }
+  ],
+  "passed": 9,
+  "total": 9
+}
