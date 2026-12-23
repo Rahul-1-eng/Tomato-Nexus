@@ -10,6 +10,69 @@
 <nav><div class="brand"><span class="mark">N</span> TOMATO <b>NEXUS</b></div><span>AI CONTROL PLANE</span><span id="health" class="pill">Connecting…</span></nav>
 <main>
 <header><p class="eyebrow">ENTERPRISE AI INFRASTRUCTURE · INDIA AI OPEN</p><h1>One gateway.<br><em>Forty teams.</em></h1><p>Unified model routing, budget controls, privacy protection and observability. A single OpenAI-compatible gateway with controlled routing and recovery. Authorized admin metrics come from actual gateway responses.</p></header>
+<section class="panel evidence-demo" id="recruiter-demo" aria-labelledby="evidence-title">
+<div class="panel-head"><h2 id="evidence-title">Recruiter demo · no key required</h2><span>READ-ONLY · RECORDED EVIDENCE</span></div>
+<p>Explore four engineering decisions in a guided walkthrough. These are recorded test results, not new provider requests. Viewing or switching scenarios creates no teams, sends no model calls and moves no money.</p>
+<div class="evidence-metrics">
+<article><b>10/10</b><span>Live smoke checks · 22 Dec</span></article>
+<article><b>9/9</b><span>Live release checks · 23 Dec</span></article>
+<article><b>1/2 → 2/2</b><span>Groq v1 → v2 cases</span></article>
+<article><b>750/750</b><span>Controlled local streams · 3 repeats</span></article>
+</div>
+<div class="evidence-nav" role="group" aria-label="Choose recorded evidence scenario">
+<button type="button" id="evidence-btn-routing" aria-controls="evidence-routing" aria-pressed="true">01 · Routing &amp; fallback</button>
+<button type="button" id="evidence-btn-eval" aria-controls="evidence-eval" aria-pressed="false">02 · Prompt evaluation</button>
+<button type="button" id="evidence-btn-refund" aria-controls="evidence-refund" aria-pressed="false">03 · Safe refunds</button>
+<button type="button" id="evidence-btn-benchmark" aria-controls="evidence-benchmark" aria-pressed="false">04 · Benchmarks</button>
+</div>
+<p class="evidence-status" id="evidence-status" role="status">Showing 01 · Routing &amp; fallback.</p>
+<section class="evidence-view" id="evidence-routing" aria-labelledby="evidence-routing-title">
+<div class="evidence-label">RECORDED LIVE GATEWAY · 22 DEC 2026</div>
+<h3 id="evidence-routing-title">One primary request. A second provider if it fails.</h3>
+<div class="evidence-pair"><article><h4>Normal route</h4><div class="route-flow"><span>Client</span><span>→</span><span>Nexus</span><span>→</span><span class="route-ok">Gemini ✓</span></div><p>HTTP 200 · fallback false</p><small>Requested Gemini, actual Gemini; validated answer matched 120.</small></article>
+<article><h4>Request-scoped failure injection</h4><div class="route-flow"><span>Client</span><span>→</span><span>Nexus</span><span>→</span><span class="route-error">Gemini ✕</span><span>→</span><span class="route-ok">Groq ✓</span></div><p>HTTP 200 · fallback true</p><small>The test requested Gemini and injected failure for that request only. Nexus routed to Groq; no deployment outage was simulated.</small></article></div>
+<p class="evidence-note">The same smoke suite recorded authentication rejection (401), blocked-topic rejection (400), zero-budget rejection (429), and a Groq SSE stream (200). A subsequent release check recorded two live providers, PostgreSQL storage and 9/9 checks.</p>
+</section>
+<section class="evidence-view" id="evidence-eval" aria-labelledby="evidence-eval-title">
+<div class="evidence-label">RECORDED LIVE MODEL EVALUATION · SYNTHETIC DATASET</div>
+<h3 id="evidence-eval-title">Compare two prompt versions across two models.</h3>
+<p>Each prompt/model combination was scored on the same two synthetic test cases using the configured rubric. A case is marked correct or incorrect; accuracy is correct cases / cases. Each cell below is one recorded run, not a general model ranking.</p>
+<div class="scroller"><table class="evidence-table"><caption>Recorded 2×2 prompt evaluation</caption><thead><tr><th scope="col">Model · prompt</th><th scope="col">Correct</th><th scope="col">Accuracy</th><th scope="col">Mean latency</th><th scope="col">Nominal cost*</th></tr></thead><tbody>
+<tr data-eval="gemini-v1"><th scope="row">Gemini · v1</th><td>2/2</td><td>100%</td><td>13084.44 ms</td><td>₹0.012816</td></tr>
+<tr data-eval="groq-v1"><th scope="row">Groq · v1</th><td>1/2</td><td>50%</td><td>892.01 ms</td><td>₹0.010565</td></tr>
+<tr data-eval="gemini-v2"><th scope="row">Gemini · v2</th><td>2/2</td><td>100%</td><td>1621.54 ms</td><td>₹0.012017</td></tr>
+<tr data-eval="groq-v2"><th scope="row">Groq · v2</th><td>2/2</td><td>100%</td><td>904.65 ms</td><td>₹0.013520</td></tr>
+</tbody></table></div>
+<p class="evidence-note">Observed Groq score changed from 1/2 to 2/2; Gemini scored 2/2 for both versions. This tiny sample cannot establish statistical significance or future accuracy. *Recorded usage was estimated in all eight cases; nominal cost is accounting, not an invoice. Latency is from the recorded live evaluation.</p>
+</section>
+<section class="evidence-view" id="evidence-refund" aria-labelledby="evidence-refund-title">
+<div class="evidence-label">RECORDED LIVE AGENT · SYNTHETIC ORDERS ONLY</div>
+<h3 id="evidence-refund-title">The tool enforces confirmation, not the language model.</h3>
+<p>Follow the four recorded states of a synthetic ₹249 order. No real payment provider was called, and this walkthrough changes no state.</p>
+<div class="refund-replay">
+<button type="button" id="refund-evidence-btn-lookup" aria-controls="refund-evidence-lookup" aria-pressed="true">1 · Lookup</button>
+<button type="button" id="refund-evidence-btn-unconfirmed" aria-controls="refund-evidence-unconfirmed" aria-pressed="false">2 · No confirmation</button>
+<button type="button" id="refund-evidence-btn-confirmed" aria-controls="refund-evidence-confirmed" aria-pressed="false">3 · Confirmed</button>
+<button type="button" id="refund-evidence-btn-duplicate" aria-controls="refund-evidence-duplicate" aria-pressed="false">4 · Duplicate attempt</button>
+</div>
+<p class="evidence-status" id="refund-evidence-status" role="status">Showing recorded lookup.</p>
+<article class="refund-state" id="refund-evidence-lookup"><span class="state-tag">LOOKUP · HTTP 200</span><h4>Eligible; not refunded</h4><p>lookup_order returned eligible true, delivered false, refunded false, amount ₹249.</p><small>Outcome: information retrieved, no refund issued.</small></article>
+<article class="refund-state" id="refund-evidence-unconfirmed"><span class="state-tag warning">BLOCKED TOOL · HTTP 200</span><h4>Explicit confirmation required</h4><p>issue_mock_refund returned <code>explicit_confirmation_required</code>. The agent asked whether to proceed.</p><small>The conversation response was HTTP 200, but the refund tool denied the action.</small></article>
+<article class="refund-state" id="refund-evidence-confirmed"><span class="state-tag">SYNTHETIC SUCCESS · HTTP 200</span><h4>₹249 mock refund recorded</h4><p>With explicit confirmation, issue_mock_refund returned <code>mock_refunded</code> and synthetic true.</p><small>No real funds moved.</small></article>
+<article class="refund-state" id="refund-evidence-duplicate"><span class="state-tag warning">DUPLICATE PREVENTED · HTTP 200</span><h4>Already refunded</h4><p>lookup_order returned refunded true; the agent declined a second refund. No second refund tool result was recorded.</p><small>Recorded case demonstrates duplicate protection for this synthetic order.</small></article>
+</section>
+<section class="evidence-view" id="evidence-benchmark" aria-labelledby="evidence-benchmark-title">
+<div class="evidence-label">CONTROLLED LOCAL FIXTURES · 23 DEC 2026</div>
+<h3 id="evidence-benchmark-title">Measure gateway overhead separately from provider latency.</h3>
+<p>Three repeated runs used a single-process ASGI transport, memory ledger and simulated upstream SSE with 20 ms delay per chunk. Each run was 250 requests at 50 concurrency. No discarded runs; these are not hosted-network or production-user tests.</p>
+<div class="scroller"><table class="evidence-table"><caption>Controlled local benchmark repetitions</caption><thead><tr><th scope="col">Trial</th><th scope="col">Completed</th><th scope="col">Concurrency</th><th scope="col">p95 overhead</th><th scope="col">p95 total</th></tr></thead><tbody><tr data-bench="run-1"><th scope="row">Run 1</th><td>250/250</td><td>50</td><td>46.06 ms</td><td>247.21 ms</td></tr>
+<tr data-bench="run-2"><th scope="row">Run 2</th><td>250/250</td><td>50</td><td>27.38 ms</td><td>144.40 ms</td></tr>
+<tr data-bench="run-3"><th scope="row">Run 3</th><td>250/250</td><td>50</td><td>22.42 ms</td><td>128.68 ms</td></tr></tbody></table></div>
+<p class="evidence-note">All 750/750 simulated streams completed. The p95 gateway overhead range was 22.42–46.06 ms across the three repeats. Earlier 22 Dec controlled run: 250/250 streams, p95 overhead 13.14 ms. Distinguish <b>controlled overhead</b> from <b>actual live provider latency</b> in the evaluation above.</p>
+</section>
+<div class="evidence-sources"><b>Evidence:</b> <a href="https://github.com/Rahul-1-eng/Tomato-Nexus/blob/main/docs/public-demo-evidence.md">Sanitized public evidence summary</a> · <a href="https://github.com/Rahul-1-eng/Tomato-Nexus/blob/main/docs/live-smoke.json">Live smoke checks</a> · <a href="https://github.com/Rahul-1-eng/Tomato-Nexus/blob/main/docs/live-dec23.json">Live release checks</a> · <a href="https://github.com/Rahul-1-eng/Tomato-Nexus/blob/main/docs/benchmark-dec23.json">Controlled benchmark data</a></div>
+<p class="demo-note">Want to send your own request? Continue to the bounded team-key playground. Private administration stays below and is not required for this evidence walkthrough.</p>
+</section>
 <section class="panel demo-guide" aria-labelledby="demo-title">
 <div class="panel-head"><h2 id="demo-title">Try the gateway in two minutes</h2><span>LIVE DEMO · EVALUATOR ACCESS</span></div>
 <p>See how one request can reach Gemini, then fail over to Groq when the chosen provider is temporarily unavailable. You can explore the dashboard without a key or review the <a href="https://github.com/Rahul-1-eng/Tomato-Nexus/blob/main/docs/live-dec23.json">recorded live release checks</a> (historical evidence, not a new live result).</p>
