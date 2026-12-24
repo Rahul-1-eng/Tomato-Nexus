@@ -45,3 +45,9 @@ jobs:
           PY
       - run: python -m unittest discover -v
       - run: node --test tests/test_demo_ui.cjs
+      - name: Independent-process loopback SSE and ledger settlement
+        run: python -m scripts.benchmark_network --postgres --output /tmp/nexus-network-ci.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: disposable-postgres-loopback-sse
+          path: /tmp/nexus-network-ci.json

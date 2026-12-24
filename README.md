@@ -12,7 +12,7 @@ The Render Free service and actual isolated Neon PostgreSQL admin queries return
 Start with the no-key **Recruiter demo** at the top of the dashboard, which presents [sanitized recorded evidence](docs/public-demo-evidence.md) from real provider tests, synthetic refund/evaluation cases, and controlled local benchmarks. For a two-minute live routing and failover demo, see the [walkthrough](docs/WALKTHROUGH.md#two-minute-live-demo-team-key-only). A bounded evaluator team key is sufficient for the playground; no public admin credentials are included.
 
 ## Current status (engineering milestone)
-This is a work-in-progress, not a completed submission or a claimed competition score. Local regression tests use controlled HTTP fixtures. The deployed service has separately passed real Gemini and Groq gateway checks. The load benchmark uses a controlled provider and memory ledger; a deployed performance benchmark is not claimed.
+This is a work-in-progress, not a completed submission or a claimed competition score. Local regression tests use controlled HTTP fixtures. The deployed service has separately passed real Gemini and Groq gateway checks. The load tests use synthetic providers and isolated ledgers; a deployed performance benchmark is not claimed.
 
 - Chat completions API, streaming SSE, function tool declarations and team keys.
 - Policy routing, request-scoped chaos simulation, retries, circuit breaker and fallback before streaming starts.
@@ -24,7 +24,7 @@ This is a work-in-progress, not a completed submission or a claimed competition 
 - Independent control plane with prompt versions, promotion, datasets and queued two-model/two-version evaluation.
 - Functional static admin dashboard for gateway health, team creation, policy and budgets, streaming playground and trace metrics.
 
-The memory adapter is for development only. Two internal team keys are independently scoped and the production gateway uses the isolated PostgreSQL adapter. The control registry migration also passed a temporary-branch synthetic version promotion test; the parent registry was clean after application. The separate Tomato Nexus database schema was applied after synthetic SQL reserve/settle tests on a temporary branch; that branch was removed. The cloud container could not resolve the test endpoint for the Python integration test; live PostgreSQL connectivity was separately verified; The December 24 disposable PostgreSQL CI verified cross-instance concurrency, global limits, duplicate settlement and key rotation. A deployed multi-instance benchmark remains unverified.
+The memory adapter is for development only. Two internal team keys are independently scoped and the production gateway uses the isolated PostgreSQL adapter. The control registry migration also passed a temporary-branch synthetic version promotion test; the parent registry was clean after application. The separate Tomato Nexus database schema was applied after synthetic SQL reserve/settle tests on a temporary branch; that branch was removed. Live PostgreSQL connectivity was separately verified. The December 24 disposable PostgreSQL CI verified cross-instance concurrency, global limits, duplicate settlement and key rotation. A deployed multi-instance benchmark remains unverified.
 
 ## Local setup
 
@@ -74,16 +74,18 @@ uvicorn nexus.control:app --host 127.0.0.1 --port 8001
 | M7 tracing | Live PostgreSQL trace aggregation and zero dropped/persist-failed in sampled metrics; dashboard implemented |
 | M8 refund agent | Live mock lookup, rejection without confirmation, confirmed synthetic refund and duplicate detection observed |
 | G1 Admin UI | Public recorded-evidence walkthrough verified in browser; team creation/update and key rotation verified locally; live authenticated admin acceptance pending |
-| G2 | Local controlled benchmark: 250/250 streams complete, p95 overhead 13.14 ms; three repeat fixture runs (22.42–46.06 ms p95); network and PostgreSQL benchmark pending |
+| G2 | Local controlled benchmark: 250/250 streams complete, p95 overhead 13.14 ms; three repeat fixture runs (22.42–46.06 ms p95); independent-process TCP loopback 150/150 streams with p95 completion overhead 561.31 ms (target not met); disposable PostgreSQL benchmark in CI |
 | G3 | Eight real direct-provider requests across four synthetic paired prompts (both models 4/4); production traffic mirroring is not claimed |
 | Bonus | Hindi digit PII fixtures pass; protected read-only MCP analytics tested locally; deployed endpoint rejects unauthenticated calls; live authenticated verification pending; A/B pending |
 
-See [deployment instructions](docs/DEPLOYMENT.md), [walkthrough preparation](docs/WALKTHROUGH.md), [raw benchmark samples](docs/benchmark-local.json), [AI_USAGE.md](AI_USAGE.md) and [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md). Only verified results should be copied into a submission.
+See the [submission handoff](docs/SUBMISSION.md), [deployment instructions](docs/DEPLOYMENT.md), [walkthrough preparation](docs/WALKTHROUGH.md), [raw benchmark samples](docs/benchmark-local.json), [AI_USAGE.md](AI_USAGE.md) and [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md). Only verified results should be copied into a submission.
 
 
 ## Reproducible controlled load test
 
 Run `python -m scripts.benchmark_streams`. The recorded result uses a simulated upstream, in-process HTTPX ASGI transport and the memory ledger; no live provider or deployed network traffic is claimed. The p95 is the nearest-rank percentile of completion time minus measured upstream elapsed time. This is not a network first-token measurement.
+
+Run `python -m scripts.benchmark_network --output /tmp/nexus-network.json` for a separate, real loopback HTTP measurement: three independent processes, full-concurrency connection-pool warmup, direct measurement of the first and final SSE events, and usage/settlement verification. [Raw local measurements](docs/benchmark-network-local.json) show 150/150 measured streams and 50 warmups completed, 3,400 tokens settled, zero residual reservations and no trace delivery failure. At concurrency 50, p95 first-event overhead was 571.82 ms and completion overhead 561.31 ms (not below 50 ms). The CI benchmark uses a disposable local PostgreSQL ledger. The results measure the client-to-gateway-to-stub TCP path on one machine, not production internet/provider latency. Both methodologies and their limitations are intentionally reported.
 
 ### Shadow evaluation
 
