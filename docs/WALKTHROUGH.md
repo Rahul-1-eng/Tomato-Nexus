@@ -12,7 +12,7 @@ The participant should be able to trace every important operation; this is prepa
 | 14–17 min | Open trace explorer, synthetic refund tool | Server-side authorization and idempotence |
 | 17–20 min | 50-stream benchmark report and architecture | Explain measured versus unverified claims, failure and scaling limits |
 
-Practice explaining: fixed-window rate limiting; deadlock prevention; duplicate settlement; what happens when an SSE stream breaks; why cache similarity is not proof of correctness; what happens if the database is unavailable; how to limit costs and evaluate models fairly. If a production feature has not passed real-provider testing, say so.
+Practice explaining: fixed-window rate limiting; deadlock prevention; duplicate settlement; what happens when an SSE stream breaks; why cache similarity is not proof of correctness; what happens if the database is unavailable; how to limit costs and evaluate models fairly. If a production feature has not passed real-provider testing, say so. In particular, distinguish the in-process ASGI completion overhead (<50 ms in three repeated fixture runs) from the three-process real loopback HTTP SSE test (561.31 ms p95 completion overhead at 50 concurrency in the recorded local run). The latter misses the target, which motivates profiling connection scheduling and database contention; neither measures a hosted production SLA.
 
 ## Public recruiter demo (no key)
 
