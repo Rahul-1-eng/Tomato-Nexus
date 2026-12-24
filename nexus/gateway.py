@@ -1,5 +1,6 @@
 from contextlib import asynccontextmanager
 from dataclasses import asdict
+from decimal import Decimal, InvalidOperation
 import asyncio
 import hmac
 import json
@@ -237,12 +238,24 @@ def create_app(settings: Settings, transport=None, embedder=None):
         if not settings.enable_eval:
             raise GatewayError(404, "not_found", "Not found")
         body = await get_json(request)
-        # Evaluator uses these exact optional input names. Cap public hooks to avoid uncontrolled cost.
+        # Unauthenticated evaluator keys are limited to a short synthetic demo,
+        # not arbitrary admin-sized allocations. Global caps still apply.
+        rpm=body.get("rpm",5)
+        tokens=body.get("token_budget",10_000)
+        budget=body.get("budget_inr",1)
+        try:
+            nominal=Decimal(str(budget))
+            if (type(rpm) is not int or not 1 <= rpm <= 10
+                or type(tokens) is not int or not 1 <= tokens <= 12_000
+                or not nominal.is_finite() or not 0 <= nominal <= 1):
+                raise ValueError("Public evaluator: maximum INR 1, 12,000 tokens, 10 RPM; ask the owner for larger admin allocations")
+        except (InvalidOperation, ValueError):
+            raise GatewayError(400,"invalid_evaluator_limits","Public evaluator: maximum INR 1, 12,000 tokens, 10 RPM") from None
         try:
             team, api_key = await store.create_team(
-                rpm=body.get("rpm", 60), budget_inr=body.get("budget_inr", 100),
+                rpm=rpm, budget_inr=nominal,
                 blocked_topics=body.get("blocked_topics", []),
-                token_budget=body.get("token_budget", 100_000),
+                token_budget=tokens,
                 policy=body.get("policy", "cheapest"))
         except ValueError as exc:
             raise GatewayError(400, "invalid_team", str(exc)) from None

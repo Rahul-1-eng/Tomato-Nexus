@@ -163,3 +163,23 @@ test("recorded live fallback results are clearly identified as historical and sc
   assert.match(html,/injected failure for that request only/);
   assert.match(html,/zero-budget rejection \(429\)/);
 });
+
+test("evaluator journey surfaces the real playground before protected admin, with a closed operator console",()=>{
+  assert.ok(html.indexOf('class="mission-hero"')<html.indexOf('id="recruiter-demo"'));
+  assert.ok(html.indexOf('id="playground"')<html.indexOf('id="operator-console"'));
+  assert.match(html,/<details class="operator-console" id="operator-console">/);
+  assert.match(html,/Educational prototype · Verified live provider tests · Synthetic refunds only/);
+  assert.match(html,/24 DEC · REAL PAIRED REPLAY/);
+  assert.match(html,/8 RESPONSES/);
+  assert.match(html,/Direct model attribution/);
+  assert.match(html,/docs\/shadow-report\.json/);
+  assert.match(html,/Public evaluator ceilings are ₹1 nominal, 12,000 tokens, 10 RPM/);
+});
+
+test("all original functional input and status IDs stay unique",()=>{
+  const ids=[...html.matchAll(/id="([^"]+)"/g)].map(m=>m[1]);
+  assert.equal(new Set(ids).size,ids.length);
+  for(const id of ["admin","team-form","team-key","play-form","requests","latency","control-result","refund-result","traces"]){
+    assert.ok(ids.includes(id),id+" missing");
+  }
+});

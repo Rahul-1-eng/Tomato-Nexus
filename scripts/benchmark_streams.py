@@ -46,7 +46,7 @@ async def run(concurrency, rounds, delay):
                      httpx.MockTransport(upstream))
     async with app.router.lifespan_context(app):
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://benchmark") as client:
-            r = await client.post("/api/eval/team", json={"rpm":600,"token_budget":10_000_000,"budget_inr":100})
+            r = await client.post("/api/admin/teams", headers={"Authorization":"Bearer benchmark"}, json={"rpm":600,"token_budget":10_000_000,"budget_inr":100})
             r.raise_for_status()
             headers = {"Authorization":"Bearer "+r.json()["api_key"]}
             async def one(i):

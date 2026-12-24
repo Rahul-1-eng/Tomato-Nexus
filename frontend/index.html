@@ -9,7 +9,15 @@
 <body>
 <nav><div class="brand"><span class="mark">N</span> TOMATO <b>NEXUS</b></div><span>AI CONTROL PLANE</span><span id="health" class="pill">Connecting…</span></nav>
 <main>
-<header><p class="eyebrow">ENTERPRISE AI INFRASTRUCTURE · INDIA AI OPEN</p><h1>One gateway.<br><em>Forty teams.</em></h1><p>Unified model routing, budget controls, privacy protection and observability. A single OpenAI-compatible gateway with controlled routing and recovery. Authorized admin metrics come from actual gateway responses.</p></header>
+<header class="mission-hero">
+<div class="mission-copy"><p class="eyebrow">INDIA AI OPEN · AI ENGINEER / SCALE</p><h1>One gateway.<br><em>Forty teams.</em></h1><p>Build AI features without asking every team to reinvent routing, cost control or privacy. Tomato Nexus unifies two model providers behind one OpenAI-compatible API, with a policy and evidence trail for every request.</p>
+<div class="hero-actions"><a href="#recruiter-demo" class="hero-primary">Explore working evidence <span aria-hidden="true">↘</span></a><a href="#playground" class="hero-secondary">Try live gateway</a></div>
+<p class="hero-disclosure">Educational prototype · Verified live provider tests · Synthetic refunds only</p></div>
+<div class="system-card" aria-label="Illustrative request architecture, not live status">
+<div class="system-heading"><span class="overline">REQUEST LIFECYCLE</span><span class="diagram-tag">ARCHITECTURE</span></div>
+<div class="architecture"><div class="architecture-node"><span class="node-index">01</span><div><b>Product teams</b><small>OpenAI-compatible request</small></div></div><div class="path-line" aria-hidden="true"></div><div class="architecture-node gateway-node"><span class="node-index">02</span><div><b>Tomato Nexus</b><small>Auth · PII · atomic reserve · route</small></div></div><div class="path-line" aria-hidden="true"></div><div class="provider-grid"><div class="architecture-node"><div><b>Gemini</b><small>Model provider</small></div></div><div class="architecture-node"><div><b>Groq</b><small>Model provider</small></div></div></div><div class="path-line" aria-hidden="true"></div><div class="architecture-node"><span class="node-index">03</span><div><b>Settle &amp; observe</b><small>Actual usage · trace metadata</small></div></div></div><p class="diagram-foot">Failover is allowed before streaming output begins. Budget reservations protect concurrent requests.</p>
+</div></header>
+<div class="jump-nav" aria-label="Dashboard sections"><a href="#recruiter-demo">01 · Evidence</a><a href="#playground">02 · Live playground</a><a href="#operator-console">03 · Operator console</a><a href="https://github.com/Rahul-1-eng/Tomato-Nexus">Source repository ↗</a></div>
 <section class="panel evidence-demo" id="recruiter-demo" aria-labelledby="evidence-title">
 <div class="panel-head"><h2 id="evidence-title">Recruiter demo · no key required</h2><span>READ-ONLY · RECORDED EVIDENCE</span></div>
 <p>Explore four engineering decisions in a guided walkthrough. These are recorded test results, not new provider requests. Viewing or switching scenarios creates no teams, sends no model calls and moves no money.</p>
@@ -31,6 +39,8 @@
 <h3 id="evidence-routing-title">One primary request. A second provider if it fails.</h3>
 <div class="evidence-pair"><article><h4>Normal route</h4><div class="route-flow"><span>Client</span><span>→</span><span>Nexus</span><span>→</span><span class="route-ok">Gemini ✓</span></div><p>HTTP 200 · fallback false</p><small>Requested Gemini, actual Gemini; validated answer matched 120.</small></article>
 <article><h4>Request-scoped failure injection</h4><div class="route-flow"><span>Client</span><span>→</span><span>Nexus</span><span>→</span><span class="route-error">Gemini ✕</span><span>→</span><span class="route-ok">Groq ✓</span></div><p>HTTP 200 · fallback true</p><small>The test requested Gemini and injected failure for that request only. Nexus routed to Groq; no deployment outage was simulated.</small></article></div>
+<div class="shadow-card"><div class="shadow-head"><div><p class="overline">24 DEC · REAL PAIRED REPLAY</p><h4>Same four questions, both models</h4></div><span class="diagram-tag">8 RESPONSES</span></div>
+<div class="shadow-grid"><article><span>Gemini direct</span><b>4/4</b><div class="score-track"><span></span></div><small>Exact normalized matches</small></article><article><span>Groq direct</span><b>4/4</b><div class="score-track"><span></span></div><small>Exact normalized matches</small></article><article><span>Fallback / cache</span><b>0 / 0</b><small>Direct model attribution</small></article></div><p class="muted-note">Eight bounded real-provider calls on four synthetic prompts. This is a small reproducible sample, not a broad accuracy benchmark or traffic mirror. <a href="https://github.com/Rahul-1-eng/Tomato-Nexus/blob/main/docs/shadow-report.json">View the recorded paired report ↗</a></p></div>
 <p class="evidence-note">The same smoke suite recorded authentication rejection (401), blocked-topic rejection (400), zero-budget rejection (429), and a Groq SSE stream (200). A subsequent release check recorded two live providers, PostgreSQL storage and 9/9 checks.</p>
 </section>
 <section class="evidence-view" id="evidence-eval" aria-labelledby="evidence-eval-title">
@@ -83,11 +93,24 @@
 </ol>
 <p class="demo-note"><b>Budget safeguard:</b> start with a team allowance of ₹1 nominal spend, 10,000 tokens and 5 requests/minute for this short demo. The gateway reserves for possible retries before sending a provider request; a small token budget can reject even a simple prompt. No request is made when you load a sample.</p>
 <details><summary>Project owner: prepare a bounded evaluator key</summary>
-<small>Only when the deployment's evaluation hook is enabled, run this PowerShell command once. Use the key privately; the command does not upload a prompt or grant admin access. Team slots and global budgets are finite, so do not repeatedly create teams to bypass limits.</small>
+<small>Only when the deployment's evaluation hook is enabled, run this PowerShell command once. Use the key privately; the command does not upload a prompt or grant admin access. Public evaluator ceilings are ₹1 nominal, 12,000 tokens, 10 RPM. Team slots and global budgets are finite, so do not repeatedly create teams to bypass limits.</small>
 <pre class="command">$demo = Invoke-RestMethod -Method Post -Uri "https://tomato-nexus-gateway.onrender.com/api/eval/team" -ContentType "application/json" -Body '{"budget_inr":1,"rpm":5,"token_budget":10000}'
 $demo.api_key</pre>
 <small>The ₹1 ceiling is nominal accounting, not a guarantee of provider billing or always-on availability. Evaluation hooks can be disabled by the deployment owner.</small>
 </details></section>
+<section class="panel" id="playground"><div class="panel-head"><h2>Gateway playground</h2><span>LIVE CHAT / CHAOS</span></div>
+<small>Team key only. Samples fill the form without sending a request.</small>
+<div class="sample-actions"><button type="button" id="sample-normal">Load normal sample</button><button type="button" id="sample-failover">Load failover sample</button></div>
+<p id="sample-status" class="demo-note" role="status">Choose a sample, or enter your own synthetic prompt.</p>
+<form id="play-form">
+<label>Team API key<input id="team-key" type="password" autocomplete="off" required placeholder="tn_…"></label>
+<label>Model or policy<input id="model" value="auto"></label>
+<label>Simulate failure<select id="chaos"><option value="">None</option><option value="gemini">Gemini</option><option value="groq">Groq</option></select></label>
+<label>Prompt<textarea id="prompt" required>Explain why a circuit breaker is useful in one sentence.</textarea></label>
+<label>Maximum output tokens<select id="max-tokens"><option value="64">64 · short reply</option><option value="128" selected>128 · demo reply</option><option value="256">256 · standard reply</option><option value="512">512 · longer reply</option></select></label>
+<label class="check"><input id="stream" type="checkbox" checked> Stream (SSE)</label><button>Send request</button>
+</form><div id="route" role="status"></div><pre id="answer" aria-live="polite">Awaiting request.</pre></section>
+<details class="operator-console" id="operator-console"><summary><span><b>Operator console</b><small>Secure administration · teams, tracing, evaluation, mock refunds</small></span><span class="expand-mark">Open console</span></summary><div class="operator-content">
 <section class="panel"><div class="panel-head"><h2>Secure admin access</h2><span>ADMIN KEY STAYS IN MEMORY</span></div><div class="inline"><input id="admin" type="password" aria-label="Admin key" placeholder="Enter admin key" autocomplete="off"><button id="connect">Connect</button></div><small id="status" role="status">Admin-only: team creation, metrics, traces, prompt evaluation and mock refunds require the authorized admin key. The gateway playground needs only a team key.</small></section>
 <div class="metrics"><article><span>Requests</span><b id="requests">—</b></article><article><span>p95 latency</span><b id="latency">—</b></article><article><span>Error rate</span><b id="errors">—</b></article><article><span>Semantic cache</span><b id="cache">—</b></article></div>
 <div class="grid">
@@ -107,18 +130,7 @@ $demo.api_key</pre>
 <label>Blocked topics<input id="edit-blocked"></label>
 <button>Save policy</button><button type="button" id="rotate-key">Rotate API key</button>
 </form></details></section>
-<section class="panel" id="playground"><div class="panel-head"><h2>Gateway playground</h2><span>LIVE CHAT / CHAOS</span></div>
-<small>Team key only. Samples fill the form without sending a request.</small>
-<div class="sample-actions"><button type="button" id="sample-normal">Load normal sample</button><button type="button" id="sample-failover">Load failover sample</button></div>
-<p id="sample-status" class="demo-note" role="status">Choose a sample, or enter your own synthetic prompt.</p>
-<form id="play-form">
-<label>Team API key<input id="team-key" type="password" autocomplete="off" required placeholder="tn_…"></label>
-<label>Model or policy<input id="model" value="auto"></label>
-<label>Simulate failure<select id="chaos"><option value="">None</option><option value="gemini">Gemini</option><option value="groq">Groq</option></select></label>
-<label>Prompt<textarea id="prompt" required>Explain why a circuit breaker is useful in one sentence.</textarea></label>
-<label>Maximum output tokens<select id="max-tokens"><option value="64">64 · short reply</option><option value="128" selected>128 · demo reply</option><option value="256">256 · standard reply</option><option value="512">512 · longer reply</option></select></label>
-<label class="check"><input id="stream" type="checkbox" checked> Stream (SSE)</label><button>Send request</button>
-</form><div id="route" role="status"></div><pre id="answer" aria-live="polite">Awaiting request.</pre></section></div>
+</div>
 <section class="panel"><div class="panel-head"><h2>Trace explorer</h2><span>NO RAW PROMPTS OR KEYS</span></div><button id="refresh">Refresh live metrics</button><div id="traces" class="scroller"></div></section>
 <div class="grid">
 <section class="panel"><div class="panel-head"><h2>Prompt lab &amp; evaluation</h2><span>VERSION CONTROL</span></div>
@@ -144,6 +156,7 @@ $demo.api_key</pre>
 <button>Send to mock agent</button>
 </form><pre id="refund-result">Awaiting request.</pre></section>
 </div>
+</div></details>
 <footer>Current implementation · Tomato Nexus · All test results are identified by environment.</footer>
 </main><script src="app.js"></script>
 </body></html>

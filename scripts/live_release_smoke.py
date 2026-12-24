@@ -27,7 +27,7 @@ def run(url):
     initialize={"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"release-check","version":"1"}}}
     status,_,_=request(url,"/mcp/",initialize,headers={"Accept":"application/json, text/event-stream"})
     record("MCP admin authentication",status==401,status=status)
-    status,body,_=request(url,"/api/eval/team",{"rpm":10,"budget_inr":2,"token_budget":8000})
+    status,body,_=request(url,"/api/eval/team",{"rpm":10,"budget_inr":1,"token_budget":12000})
     record("temporary bounded team",status==200,status=status)
     if status!=200:
         return checks

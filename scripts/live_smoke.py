@@ -35,7 +35,7 @@ def main(url):
     providers=json.loads(body).get("providers",[]);record("providers",status==200 and set(providers)>={"gemini","groq"},providers=providers)
     status,_,_=request(url,"/v1/chat/completions",{"model":"auto","messages":[{"role":"user","content":"test"}]})
     record("authentication",status==401,status=status)
-    status,body,_=request(url,"/api/eval/team",{"rpm":15,"budget_inr":5,"token_budget":10000,"blocked_topics":["gambling"]})
+    status,body,_=request(url,"/api/eval/team",{"rpm":10,"budget_inr":1,"token_budget":12000,"blocked_topics":["gambling"]})
     if status!=200:raise RuntimeError("Evaluation team creation failed")
     key=json.loads(body)["api_key"];record("public evaluation team",key.startswith("tn_"),status=status)
     def chat(model,stream=False,extra=None,prompt="Reply with only the number 120."):
