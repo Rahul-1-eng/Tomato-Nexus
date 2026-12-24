@@ -5,10 +5,43 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: nexus_test
+          POSTGRES_PASSWORD: nexus_test
+          POSTGRES_DB: nexus_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U nexus_test -d nexus_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      # Disposable local service only: never read production database secrets.
+      NEXUS_TEST_DATABASE_URL: postgresql://nexus_test:nexus_test@127.0.0.1:5432/nexus_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt
+      - name: Migrate disposable PostgreSQL
+        run: |
+          python - <<'PY'
+          import asyncio, os
+          from pathlib import Path
+          import asyncpg
+          async def main():
+              conn = await asyncpg.connect(os.environ["NEXUS_TEST_DATABASE_URL"])
+              try:
+                  for migration in sorted(Path("migrations").glob("*.sql")):
+                      await conn.execute(migration.read_text())
+              finally:
+                  await conn.close()
+          asyncio.run(main())
+          PY
       - run: python -m unittest discover -v
+      - run: node --test tests/test_demo_ui.cjs
