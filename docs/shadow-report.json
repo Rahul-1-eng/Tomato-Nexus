@@ -1,0 +1,145 @@
+{
+  "kind": "synthetic shadow replay; not mirrored live production traffic",
+  "method": "Four fixed public trivia/arithmetic prompts; exact normalized answers, cache bypass via temperature 0.1, max_tokens 64, no client retries; ordered primary then shadow. No raw outputs retained.",
+  "primary_model": "gemini",
+  "shadow_model": "groq",
+  "primary": {
+    "attempts": 4,
+    "direct_provider_results": 4,
+    "direct_exact_matches": 4,
+    "direct_accuracy": 1.0,
+    "gateway_exact_matches": 4,
+    "mean_latency_ms": 1358.37,
+    "observed_nominal_cost_inr": 0.003284,
+    "fallbacks": 0,
+    "errors": 0
+  },
+  "shadow": {
+    "attempts": 4,
+    "direct_provider_results": 4,
+    "direct_exact_matches": 4,
+    "direct_accuracy": 1.0,
+    "gateway_exact_matches": 4,
+    "mean_latency_ms": 536.59,
+    "observed_nominal_cost_inr": 0.012385,
+    "fallbacks": 0,
+    "errors": 0
+  },
+  "cases": [
+    {
+      "case": 1,
+      "primary": {
+        "requested": "gemini",
+        "status": 200,
+        "exact_match": true,
+        "direct_provider": true,
+        "cost_inr": 0.001005,
+        "actual_provider": "gemini",
+        "fallback": false,
+        "cached": false,
+        "estimated_usage": false,
+        "latency_ms": 2267.79
+      },
+      "shadow": {
+        "requested": "groq",
+        "status": 200,
+        "exact_match": true,
+        "direct_provider": true,
+        "cost_inr": 0.003189,
+        "actual_provider": "groq",
+        "fallback": false,
+        "cached": false,
+        "estimated_usage": false,
+        "latency_ms": 568.34
+      }
+    },
+    {
+      "case": 2,
+      "primary": {
+        "requested": "gemini",
+        "status": 200,
+        "exact_match": true,
+        "direct_provider": true,
+        "cost_inr": 0.000772,
+        "actual_provider": "gemini",
+        "fallback": false,
+        "cached": false,
+        "estimated_usage": false,
+        "latency_ms": 827.69
+      },
+      "shadow": {
+        "requested": "groq",
+        "status": 200,
+        "exact_match": true,
+        "direct_provider": true,
+        "cost_inr": 0.003089,
+        "actual_provider": "groq",
+        "fallback": false,
+        "cached": false,
+        "estimated_usage": false,
+        "latency_ms": 536.32
+      }
+    },
+    {
+      "case": 3,
+      "primary": {
+        "requested": "gemini",
+        "status": 200,
+        "exact_match": true,
+        "direct_provider": true,
+        "cost_inr": 0.000856,
+        "actual_provider": "gemini",
+        "fallback": false,
+        "cached": false,
+        "estimated_usage": false,
+        "latency_ms": 795.33
+      },
+      "shadow": {
+        "requested": "groq",
+        "status": 200,
+        "exact_match": true,
+        "direct_provider": true,
+        "cost_inr": 0.003087,
+        "actual_provider": "groq",
+        "fallback": false,
+        "cached": false,
+        "estimated_usage": false,
+        "latency_ms": 521.89
+      }
+    },
+    {
+      "case": 4,
+      "primary": {
+        "requested": "gemini",
+        "status": 200,
+        "exact_match": true,
+        "direct_provider": true,
+        "cost_inr": 0.000651,
+        "actual_provider": "gemini",
+        "fallback": false,
+        "cached": false,
+        "estimated_usage": false,
+        "latency_ms": 1542.68
+      },
+      "shadow": {
+        "requested": "groq",
+        "status": 200,
+        "exact_match": true,
+        "direct_provider": true,
+        "cost_inr": 0.00302,
+        "actual_provider": "groq",
+        "fallback": false,
+        "cached": false,
+        "estimated_usage": false,
+        "latency_ms": 519.82
+      }
+    }
+  ],
+  "checked_at_utc": "2026-12-24T03:15:38.294478+00:00",
+  "environment": "Deployed Render gateway; actual upstream provider calls when provider headers confirm routing.",
+  "budget_limits": {
+    "nominal_inr": 1,
+    "rpm": 10,
+    "tokens": 12000
+  }
+}
