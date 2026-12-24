@@ -64,6 +64,23 @@ class GatewayTests(unittest.IsolatedAsyncioTestCase):
         data.update(kwargs)
         return await self.client.post("/v1/chat/completions", headers=headers, json=data)
 
+    async def test_public_evaluator_allocations_are_bounded(self):
+        for payload in ({"budget_inr":2},{"token_budget":12001},{"rpm":11},{"rpm":True},
+                        {"budget_inr":"NaN"},{"token_budget":False},{"budget_inr":-1}):
+            response=await self.client.post("/api/eval/team",json=payload)
+            self.assertEqual(response.status_code,400)
+            self.assertEqual(response.json()["error"]["code"],"invalid_evaluator_limits")
+        self.assertEqual(len(await self.app.state.store.list_teams()),0)
+        default=await self.team()
+        key=default["Authorization"].removeprefix("Bearer ")
+        team=await self.app.state.store.authenticate(key)
+        self.assertEqual((team.budget,team.token_budget,team.rpm),(1_000_000,10_000,5))
+        response=await self.client.post("/api/admin/teams",headers={"Authorization":"Bearer admin"},
+                  json={"budget_inr":20,"token_budget":100_000,"rpm":100})
+        self.assertEqual(response.status_code,201)
+        self.assertEqual(response.json()["team"]["rpm"],100)
+        self.assertEqual(len(self.calls),0)
+
     async def test_unknown_model_routing_and_chaos(self):
         h = await self.team()
         self.assertEqual((await self.client.get("/api/eval/providers")).json(), {"providers":["gemini", "groq"]})

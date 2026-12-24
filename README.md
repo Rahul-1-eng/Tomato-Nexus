@@ -24,7 +24,7 @@ This is a work-in-progress, not a completed submission or a claimed competition 
 - Independent control plane with prompt versions, promotion, datasets and queued two-model/two-version evaluation.
 - Functional static admin dashboard for gateway health, team creation, policy and budgets, streaming playground and trace metrics.
 
-The memory adapter is for development only. Two internal team keys are independently scoped and the production gateway uses the isolated PostgreSQL adapter. The control registry migration also passed a temporary-branch synthetic version promotion test; the parent registry was clean after application. The separate Tomato Nexus database schema was applied after synthetic SQL reserve/settle tests on a temporary branch; that branch was removed. The cloud container could not resolve the test endpoint for the Python integration test; live PostgreSQL connectivity was separately verified; direct concurrent cross-instance testing remains unverified.
+The memory adapter is for development only. Two internal team keys are independently scoped and the production gateway uses the isolated PostgreSQL adapter. The control registry migration also passed a temporary-branch synthetic version promotion test; the parent registry was clean after application. The separate Tomato Nexus database schema was applied after synthetic SQL reserve/settle tests on a temporary branch; that branch was removed. The cloud container could not resolve the test endpoint for the Python integration test; live PostgreSQL connectivity was separately verified; The December 24 disposable PostgreSQL CI verified cross-instance concurrency, global limits, duplicate settlement and key rotation. A deployed multi-instance benchmark remains unverified.
 
 ## Local setup
 
@@ -42,7 +42,7 @@ uvicorn nexus.gateway:app --host 127.0.0.1 --port 8000
 # Open http://127.0.0.1:8000/ for the dashboard.
 ```
 
-For the controlled evaluation hook, set `ENABLE_EVAL_HOOKS=true`. Never enable it on an unconstrained billing account. The hook is off by default and bounded by global and per-team ceilings.
+For the controlled evaluation hook, set `ENABLE_EVAL_HOOKS=true`. Never enable it on an unconstrained billing account. The hook is off by default and bounded by global ceilings and public evaluator maxima of INR 1 nominal, 12,000 tokens and 10 RPM; larger allocations require authenticated administrator access.
 
 ```sh
 curl -X POST http://localhost:8000/api/eval/team -H 'Content-Type: application/json' -d '{}'
@@ -67,15 +67,15 @@ uvicorn nexus.control:app --host 127.0.0.1 --port 8001
 | --- | --- |
 | M1 gateway | Live normal completions, both providers and SSE verified; real mock-agent tool calls verified |
 | M2 routing/fallback | Live forced Gemini-to-Groq fallback verified; retry/circuit fixtures pass |
-| M3 budgets/limits | Live PostgreSQL admin reads, public team creation and zero-budget 429 verified; isolated PostgreSQL integration test added to CI; deployed concurrency benchmark pending |
+| M3 budgets/limits | Live PostgreSQL admin reads, public team creation and zero-budget 429 verified; disposable PostgreSQL CI passed competing reservations across two pools, global caps, duplicate settlement and revocation; deployed concurrency benchmark pending |
 | M4 semantic cache | Live identical and paraphrased deterministic prompts hit Gemini embedding-based cache; isolation and fallback-cache regression tests pass |
 | M5 guardrails/schema repair | Live blocked topic 400; local PII, schema-repair and malformed input rejection tests pass; real Gemini strict-schema response verified; Groq strict-schema verification pending |
 | M6 prompts/evals | Version promotion and four background evaluation combinations tested locally; Live version promotion persisted; 2 versions × 2 providers × 2 cases completed, improved prompt 2/2 on both |
 | M7 tracing | Live PostgreSQL trace aggregation and zero dropped/persist-failed in sampled metrics; dashboard implemented |
 | M8 refund agent | Live mock lookup, rejection without confirmation, confirmed synthetic refund and duplicate detection observed |
-| G1 Admin UI | Live dashboard served; team creation/update and key rotation implementation verified locally; browser acceptance pending |
+| G1 Admin UI | Public recorded-evidence walkthrough verified in browser; team creation/update and key rotation verified locally; live authenticated admin acceptance pending |
 | G2 | Local controlled benchmark: 250/250 streams complete, p95 overhead 13.14 ms; three repeat fixture runs (22.42–46.06 ms p95); network and PostgreSQL benchmark pending |
-| G3 | Bounded real-provider synthetic replay completed; production traffic mirroring is not claimed |
+| G3 | Eight real direct-provider requests across four synthetic paired prompts (both models 4/4); production traffic mirroring is not claimed |
 | Bonus | Hindi digit PII fixtures pass; protected read-only MCP analytics tested locally; deployed endpoint rejects unauthenticated calls; live authenticated verification pending; A/B pending |
 
 See [deployment instructions](docs/DEPLOYMENT.md), [walkthrough preparation](docs/WALKTHROUGH.md), [raw benchmark samples](docs/benchmark-local.json), [AI_USAGE.md](AI_USAGE.md) and [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md). Only verified results should be copied into a submission.
@@ -125,3 +125,9 @@ The hardened gateway release is live on Render. The [bounded release check](docs
 
 - [Day 3 report](docs/DAY3.md): bounded paired comparison of four synthetic prompts on Gemini and Groq, no fallback or cache hit; each provider returned four exact normalized matches.
 - New isolated PostgreSQL 16 service in GitHub CI applies both migrations and exercises concurrent two-instance reservations, global limits, duplicate settlement and key rotation. No production database secret is used.
+
+### Evaluator-first dashboard and public key allocation policy
+
+The public walkthrough separates recorded evidence from actual live responses. The request lifecycle diagram, eight-response paired model replay, existing safe refund replay and benchmark tables are accessible without a key. The live playground is separate from the collapsed, authenticated operator console.
+
+Public evaluator key creation now validates nominal budget, token allowance and rate ceilings before creating a team. Default: INR 1, 10,000 tokens, 5 RPM; maximum: INR 1, 12,000 tokens, 10 RPM. These are accounting limits; provider billing settings are separate. Admin-scoped team creation supports larger controlled allocations, while all teams remain subject to the gateway-wide caps. The public endpoint is still unsuitable for unrestricted production onboarding; it is a bounded competition demo.
