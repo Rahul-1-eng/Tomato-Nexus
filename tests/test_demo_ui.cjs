@@ -7,18 +7,18 @@ const {TextDecoder,TextEncoder}=require("node:util");
 const source=fs.readFileSync(path.resolve(__dirname,"../frontend/app.js"),"utf8");
 const html=fs.readFileSync(path.resolve(__dirname,"../frontend/index.html"),"utf8");
 
-function fixture() {
+function fixture(healthResponses=[]) {
   const calls=[],elements=new Map(),button={disabled:false};
   for(const match of html.matchAll(/id="([^"]+)"/g))elements.set(match[1],{value:"",checked:false,textContent:"",hidden:false,attributes:{},setAttribute(name,value){this.attributes[name]=value;},querySelector:()=>button});
   const get=id=>{assert.ok(elements.has(id),"unexpected DOM id "+id);return elements.get(id);};
   let reply;
   const fetch=async (url,options={})=>{
     calls.push({url,options});
-    if(url==="/healthz")return {ok:true,status:200,json:async()=>({status:"ok",providers:2})};
+    if(url==="/healthz")return healthResponses.shift()??{ok:true,status:200,json:async()=>({status:"ok",providers:2})};
     assert.equal(url,"/v1/chat/completions","unexpected request");
     return reply;
   };
-  vm.runInNewContext(source,{document:{getElementById:get},fetch,TextDecoder,TextEncoder,setTimeout,console});
+  vm.runInNewContext(source,{document:{getElementById:get},fetch,TextDecoder,TextEncoder,setTimeout:(fn)=>setTimeout(fn,0),console});
   const run=async()=>get("play-form").onsubmit({preventDefault(){},target:{querySelector:()=>button}});
   return {get,calls,run,reply:r=>reply=r,button};
 }
@@ -182,4 +182,42 @@ test("all original functional input and status IDs stay unique",()=>{
   for(const id of ["admin","team-form","team-key","play-form","requests","latency","control-result","refund-result","traces"]){
     assert.ok(ids.includes(id),id+" missing");
   }
+});
+
+
+test("cold gateway retries only health, independent evidence works, single check in flight",async()=>{
+  const f=fixture([{ok:false,status:502},{ok:false,status:503}]);
+  assert.match(f.get("health").textContent,/waking/);
+  f.get("evidence-btn-eval").onclick();
+  assert.equal(f.get("evidence-eval").hidden,false);
+  const one=f.get("retry-health").onclick();
+  const two=f.get("retry-health").onclick();
+  assert.equal(one,two);
+  await one;
+  assert.equal(f.get("health").textContent,"Gateway ready · 2 providers");
+  assert.equal(f.get("retry-health").disabled,false);
+  assert.equal(f.calls.length,3);
+  assert.ok(f.calls.every(c=>c.url==="/healthz" && !c.options.method));
+});
+
+test("exhausted health retries preserve evidence and allow manual retry",async()=>{
+  const f=fixture(Array.from({length:12},()=>({ok:false,status:502})));
+  await f.get("retry-health").onclick();
+  assert.match(f.get("health").textContent,/temporarily unavailable/);
+  assert.equal(f.get("retry-health").disabled,false);
+  f.get("evidence-btn-refund").onclick();
+  assert.equal(f.get("evidence-refund").hidden,false);
+  await f.get("retry-health").onclick();
+  assert.match(f.get("health").textContent,/Gateway ready/);
+  assert.equal(f.calls.length,13);
+});
+
+test("Vercel publishes only static frontend and routes exact API namespaces without caching",()=>{
+  const config=JSON.parse(fs.readFileSync(path.resolve(__dirname,"../vercel.json"),"utf8"));
+  assert.equal(config.outputDirectory,"frontend");
+  assert.equal(config.framework,null);
+  const paths=["/healthz","/v1/:path*","/api/:path*","/control/:path*","/demo/:path*","/mcp/:path*"];
+  assert.deepEqual(config.rewrites.map(r=>r.source),paths);
+  for(const route of config.rewrites)assert.equal(route.destination,"https://tomato-nexus-gateway.onrender.com"+route.source);
+  for(const h of config.headers)assert.deepEqual(h.headers,[{key:"Cache-Control",value:"no-store"}]);
 });

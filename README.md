@@ -137,3 +137,10 @@ Public evaluator key creation now validates nominal budget, token allowance and 
 ### December 25 verification
 
 [Day 4 report](docs/DAY4.md) covers all four overnight TCP benchmark runs and a new concurrency sweep (258 measured streams, 1/10/25/50 concurrent). There is also explicit regression coverage for interrupted SSE: never replay after delivering output, preserve known usage or settle a conservative estimate, emit a sanitized partial trace, and release reserved budget exactly once. The network-path <50 ms requirement at 50 concurrency is not met. See [submission and walkthrough handoff](docs/SUBMISSION.md) for the precise scope of live vs local evidence and remaining eligibility check.
+
+### Decoupled frontend hosting
+
+The static dashboard can be published from the repository root on Vercel using
+`vercel.json`, independently of gateway availability. API routes still reach the
+existing Render gateway, and recorded evidence remains usable if it is sleeping.
+Read [deployment instructions](docs/DEPLOYMENT.md#independent-static-frontend-vercel).
