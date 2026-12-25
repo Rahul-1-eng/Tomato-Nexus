@@ -1,0 +1,23 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": null,
+  "installCommand": null,
+  "outputDirectory": "frontend",
+  "rewrites": [
+    {"source":"/healthz","destination":"https://tomato-nexus-gateway.onrender.com/healthz"},
+    {"source":"/v1/:path*","destination":"https://tomato-nexus-gateway.onrender.com/v1/:path*"},
+    {"source":"/api/:path*","destination":"https://tomato-nexus-gateway.onrender.com/api/:path*"},
+    {"source":"/control/:path*","destination":"https://tomato-nexus-gateway.onrender.com/control/:path*"},
+    {"source":"/demo/:path*","destination":"https://tomato-nexus-gateway.onrender.com/demo/:path*"},
+    {"source":"/mcp/:path*","destination":"https://tomato-nexus-gateway.onrender.com/mcp/:path*"}
+  ],
+  "headers": [
+    {"source":"/healthz","headers":[{"key":"Cache-Control","value":"no-store"}]},
+    {"source":"/v1/:path*","headers":[{"key":"Cache-Control","value":"no-store"}]},
+    {"source":"/api/:path*","headers":[{"key":"Cache-Control","value":"no-store"}]},
+    {"source":"/control/:path*","headers":[{"key":"Cache-Control","value":"no-store"}]},
+    {"source":"/demo/:path*","headers":[{"key":"Cache-Control","value":"no-store"}]},
+    {"source":"/mcp/:path*","headers":[{"key":"Cache-Control","value":"no-store"}]}
+  ]
+}

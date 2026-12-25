@@ -14,10 +14,29 @@ async function json(path, options={}, attempts=1) {
   }
   throw last;
 }
-async function health() {
-  try { let h=await json("/healthz",{},12);set("health",h.status==="ok"?"Gateway ready · "+h.providers+" providers":"Unavailable");}
-  catch {set("health","Gateway unavailable — retry later");}
+let healthCheck=null;
+function health() {
+  if(healthCheck)return healthCheck;
+  set("health","Connecting · gateway may be waking");
+  $("retry-health").disabled=true;
+  healthCheck=(async()=>{
+    try {
+      // Only the harmless health GET retries; submissions are never automatically replayed.
+      const h=await json("/healthz",{cache:"no-store"},12);
+      if(h.status!=="ok")throw Error("Gateway unhealthy");
+      set("health","Gateway ready · "+h.providers+" providers");
+      set("connection-detail","Live requests are available. The public evidence remains accessible independently.");
+    } catch {
+      set("health","Gateway temporarily unavailable");
+      set("connection-detail","The free backend may be starting or temporarily unavailable. Explore recorded evidence now, then retry the connection before sending a live request.");
+    } finally {
+      $("retry-health").disabled=false;
+      healthCheck=null;
+    }
+  })();
+  return healthCheck;
 }
+$("retry-health").onclick=health;
 function table(container, headers, rows) {
   const t=document.createElement("table"), th=document.createElement("tr");
   for(const h of headers){const cell=document.createElement("th");cell.textContent=h;th.appendChild(cell);}
@@ -107,7 +126,7 @@ $("play-form").onsubmit=async e=>{
   const stream=$("stream").checked;
   try{
     const r=await fetch("/v1/chat/completions",{method:"POST",headers,body:JSON.stringify({model:$("model").value,messages:[{role:"user",content:$("prompt").value}],stream,max_tokens:Number($("max-tokens").value)})});
-    if(!r.ok){const data=await r.json().catch(()=>null);throw Error(playgroundError(r.status,data));}
+    if(!r.ok){const data=await r.json().catch(()=>null);if([502,503,504].includes(r.status))void health();throw Error(playgroundError(r.status,data));}
     set("route","Provider "+(r.headers.get("X-Nexus-Provider")||"cache")+" · fallback "+(r.headers.get("X-Nexus-Fallback")||"false"));
     if(!stream){const data=await r.json();set("answer",data.choices[0].message.content||JSON.stringify(data,null,2));}
     else{

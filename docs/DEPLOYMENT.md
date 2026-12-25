@@ -22,3 +22,17 @@ Create restricted evaluation and refund team keys from the admin API. Set only t
 Deploy the static dashboard separately if the API sleeps, with same-origin rewrites to the approved actual gateway URL. Keep API request retries bounded; never retry a potentially charged POST automatically. Avoid blanket five-minute keepalive jobs, because free runtime hours are shared by other services. Verify wake latency proactively before the evaluation window and review account quotas. Do not claim always-on or zero cold-start time.
 
 Deployments, account credentials, real upstream calls and Internet reachability must be verified; this document is not evidence that they already work.
+
+## Independent static frontend (Vercel)
+
+The root `vercel.json` publishes only the `frontend/` directory (no Python compute,
+database credentials or environment secrets on Vercel). Import this repository as
+an Other/static project, with repository root as the project root and the Hobby
+plan for this non-commercial demonstration. The configuration forwards the
+existing health, API, chat, control, mock refund and MCP routes to the existing
+Render gateway, with no-store response headers for API paths. The static
+dashboard/evidence does not wait for Render. Health GETs retry and can be
+restarted manually; generation and other mutations never retry automatically.
+The REST/SSE gateway still sleeps on Render Free; this design hides no backend
+outage and does not guarantee always-on compute. Keep the original direct
+gateway URL for API clients.

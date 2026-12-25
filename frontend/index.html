@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<nav><div class="brand"><span class="mark">N</span> TOMATO <b>NEXUS</b></div><span>AI CONTROL PLANE</span><span id="health" class="pill">Connecting…</span></nav>
+<nav><div class="brand"><span class="mark">N</span> TOMATO <b>NEXUS</b></div><span>AI CONTROL PLANE</span><span id="health" class="pill" role="status" aria-live="polite">Connecting…</span></nav>
 <main>
 <header class="mission-hero">
 <div class="mission-copy"><p class="eyebrow">INDIA AI OPEN · AI ENGINEER / SCALE</p><h1>One gateway.<br><em>Forty teams.</em></h1><p>Build AI features without asking every team to reinvent routing, cost control or privacy. Tomato Nexus unifies two model providers behind one OpenAI-compatible API, with a policy and evidence trail for every request.</p>
@@ -84,6 +84,7 @@
 <p class="demo-note">Want to send your own request? Continue to the bounded team-key playground. Private administration stays below and is not required for this evidence walkthrough.</p>
 </section>
 <section class="panel demo-guide" aria-labelledby="demo-title">
+<div class="connection-panel"><p id="connection-detail" role="status" aria-live="polite">This dashboard loads independently. The free gateway may take a minute to wake; recorded evidence is available while it connects.</p><button type="button" id="retry-health">Retry connection</button></div>
 <div class="panel-head"><h2 id="demo-title">Try the gateway in two minutes</h2><span>LIVE DEMO · EVALUATOR ACCESS</span></div>
 <p>See how one request can reach Gemini, then fail over to Groq when the chosen provider is temporarily unavailable. You can explore the dashboard without a key or review the <a href="https://github.com/Rahul-1-eng/Tomato-Nexus/blob/main/docs/live-dec23.json">recorded live release checks</a> (historical evidence, not a new live result).</p>
 <ol class="demo-steps">
