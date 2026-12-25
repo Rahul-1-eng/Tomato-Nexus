@@ -216,8 +216,9 @@ test("Vercel publishes only static frontend and routes exact API namespaces with
   const config=JSON.parse(fs.readFileSync(path.resolve(__dirname,"../vercel.json"),"utf8"));
   assert.equal(config.outputDirectory,"frontend");
   assert.equal(config.framework,null);
-  const paths=["/healthz","/v1/:path*","/api/:path*","/control/:path*","/demo/:path*","/mcp/:path*"];
+  const paths=["/healthz","/v1/:path*","/api/:path*","/control/:path*","/demo/:path*","/mcp","/mcp/:path*"];
   assert.deepEqual(config.rewrites.map(r=>r.source),paths);
-  for(const route of config.rewrites)assert.equal(route.destination,"https://tomato-nexus-gateway.onrender.com"+route.source);
+  for(const route of config.rewrites)assert.equal(route.destination,"https://tomato-nexus-gateway.onrender.com"+route.source+(route.source==="/mcp"?"/":""));
+  assert.equal(config.trailingSlash,false);
   for(const h of config.headers)assert.deepEqual(h.headers,[{key:"Cache-Control",value:"no-store"}]);
 });

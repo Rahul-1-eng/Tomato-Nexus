@@ -4,8 +4,9 @@
 **Track:** AI Engineer / Scale  
 **Participant:** Rahul Kumar Sahoo, IIT Patna  
 **Repository:** https://github.com/Rahul-1-eng/Tomato-Nexus  
-**Live app:** https://tomato-nexus-gateway.onrender.com/  
-**No-key evaluator walkthrough:** https://tomato-nexus-gateway.onrender.com/#recruiter-demo
+**Live app (submit this):** https://tomato-nexus.vercel.app/  
+**Direct gateway/API:** https://tomato-nexus-gateway.onrender.com/  
+**No-key evaluator walkthrough:** https://tomato-nexus.vercel.app/#recruiter-demo
 
 ## Short project description
 
@@ -32,7 +33,7 @@ Evidence links: [Acceptance checklist](ACCEPTANCE.md), [Architecture](../ARCHITE
 
 ## Submission checklist
 
-1. Confirm the repository is public, the final main commit is green and the live app opens. Render Free may take up to a minute to wake from idle.
+1. Confirm the repository is public, the final main commit is green and the live app opens. The Vercel dashboard is independent of gateway availability; Render Free may still take a minute to wake for live API requests.
 2. Confirm **five genuine development days** in the actual commit history before submission. Genuine development has occurred December 22–25; verify the morning commit and the fifth distinct date (December 26 or later, in both UTC and IST) before submitting. The development-day requirement is not satisfied on December 25. Never change dates, create empty commits or claim eligibility early. If an earlier submission is unavoidable, ask the organizer whether it is permitted and whether changes after submission count.
 3. Enter the public repository and live app links in the official Round 2 portal. Do not include admin/provider keys in the submission, README, video or chat. A private limited evaluator team key can be issued if the authorized evaluator specifically needs a live request.
 4. Submit no later than **27 December 2026, 11:59 PM IST**. The official email says the 20-minute AccioMatrix walkthrough link arrives within 24 hours after submission and must be completed within 48 hours of receiving it. The walkthrough is mandatory for ranking.

@@ -25,7 +25,7 @@ Deployments, account credentials, real upstream calls and Internet reachability 
 
 ## Independent static frontend (Vercel)
 
-The root `vercel.json` publishes only the `frontend/` directory (no Python compute,
+The public dashboard is https://tomato-nexus.vercel.app/. The root `vercel.json` publishes only the `frontend/` directory (no Python compute,
 database credentials or environment secrets on Vercel). Import this repository as
 an Other/static project, with repository root as the project root and the Hobby
 plan for this non-commercial demonstration. The configuration forwards the
@@ -35,4 +35,4 @@ dashboard/evidence does not wait for Render. Health GETs retry and can be
 restarted manually; generation and other mutations never retry automatically.
 The REST/SSE gateway still sleeps on Render Free; this design hides no backend
 outage and does not guarantee always-on compute. Keep the original direct
-gateway URL for API clients.
+gateway URL for API and MCP clients (https://tomato-nexus-gateway.onrender.com/mcp/). Vercel normalizes trailing slashes and proxies its /mcp alias; use the direct gateway if a protocol client does not follow redirects.
