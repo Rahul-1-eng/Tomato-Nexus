@@ -145,3 +145,8 @@ The static dashboard is published from the repository root on Vercel Hobby using
 `vercel.json`, independently of gateway availability. API routes still reach the
 existing Render gateway, and recorded evidence remains usable if it is sleeping.
 Read [deployment instructions](docs/DEPLOYMENT.md#independent-static-frontend-vercel).
+
+
+### Optional prompt A/B and model attribution (review enhancement)
+
+Authenticated control-plane endpoints under `/api/admin/prompts/{name}/experiment` configure/get a challenger split and `/experiment/stop` reverts it. The existing `/render` route accepts an optional opaque synthetic `subject`; otherwise behavior is unchanged. The operator-console preview can configure, preview or stop an experiment without a model request. Experiment configuration persists within migration 002's existing registry JSON; it does not record subject identifiers or live conversion data. Native PostgreSQL CI verifies persistence and restart behavior. Evaluation reports separate positively identified direct-provider scores from fallback, cached and error outcomes. This component is under review and does not represent production A/B traffic or new live provider evidence.
