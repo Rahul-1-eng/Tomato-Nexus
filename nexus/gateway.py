@@ -462,6 +462,7 @@ def create_app(settings: Settings, transport=None, embedder=None):
                                             iterator=iterator, p=provider, started=upstream_begin):
                                 usage = None
                                 finished = False
+                                client_aborted = False
                                 try:
                                     data = first
                                     while data is not None:
@@ -479,7 +480,8 @@ def create_app(settings: Settings, transport=None, embedder=None):
                                         trace.partial = True
                                         yield 'data: {"error":{"code":"upstream_stream_interrupted","message":"Stream interrupted"}}\n\n'
                                         yield "data: [DONE]\n\n"
-                                except asyncio.CancelledError:
+                                except (asyncio.CancelledError, GeneratorExit):
+                                    client_aborted = True
                                     trace.partial = True
                                     raise
                                 except Exception:
@@ -496,7 +498,7 @@ def create_app(settings: Settings, transport=None, embedder=None):
                                             await response.aclose()
                                         finally:
                                             try:
-                                                await router.finish(p.name, "ok" if finished else "transient",
+                                                await router.finish(p.name, "ok" if finished else "cancelled" if client_aborted else "transient",
                                                                     (time.perf_counter() - started) * 1000)
                                             finally:
                                                 add_usage(usage, p)
@@ -553,6 +555,7 @@ def create_app(settings: Settings, transport=None, embedder=None):
                         outcome = "permanent"
                         raise
                     except asyncio.CancelledError:
+                        outcome = "cancelled"
                         if response is not None:
                             add_usage(None, provider, ambiguous=True)
                         raise

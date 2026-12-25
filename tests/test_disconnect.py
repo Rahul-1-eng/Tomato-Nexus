@@ -67,6 +67,8 @@ class DisconnectTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(trace.partial)
             self.assertTrue(trace.usage_estimated)
             self.assertFalse(trace.fallback)
+            self.assertEqual(app.state.router.circuits["fixture"].failures,0)
+            self.assertEqual(app.state.router.circuits["fixture"].opened_at,0)
             self.assertEqual(team.tokens,trace.prompt_tokens+trace.completion_tokens)
             self.assertEqual(team.spent,trace.cost_micro_inr)
 
