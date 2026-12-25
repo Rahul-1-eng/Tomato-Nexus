@@ -1,0 +1,44 @@
+{
+  "timestamp_utc": "2026-12-25T00:08:09.903714+00:00",
+  "python": "3.12.16",
+  "environment": "three independent processes, real loopback TCP HTTP SSE, warmed pools, memory ledger, synthetic SSE provider",
+  "concurrency": 1,
+  "rounds": 3,
+  "completed": 3,
+  "warmup": 1,
+  "provider_delay_per_chunk_ms": 20.0,
+  "accounted_tokens_including_warmup": 68,
+  "p95_client_first_ms": 70.9551,
+  "p95_first_overhead_ms": 50.384,
+  "p95_client_done_ms": 71.1018,
+  "p95_done_overhead_ms": 29.9685,
+  "raw_samples": [
+    {
+      "sample": "sample-0-0",
+      "client_first_ms": 66.9979,
+      "provider_first_ms": 20.5358,
+      "first_overhead_ms": 46.4621,
+      "client_done_ms": 67.0496,
+      "provider_done_ms": 41.0969,
+      "done_overhead_ms": 25.9527
+    },
+    {
+      "sample": "sample-1-0",
+      "client_first_ms": 67.4832,
+      "provider_first_ms": 21.7203,
+      "first_overhead_ms": 45.7628,
+      "client_done_ms": 67.7397,
+      "provider_done_ms": 42.003,
+      "done_overhead_ms": 25.7368
+    },
+    {
+      "sample": "sample-2-0",
+      "client_first_ms": 70.9551,
+      "provider_first_ms": 20.5711,
+      "first_overhead_ms": 50.384,
+      "client_done_ms": 71.1018,
+      "provider_done_ms": 41.1333,
+      "done_overhead_ms": 29.9685
+    }
+  ]
+}
