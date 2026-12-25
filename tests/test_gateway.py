@@ -30,6 +30,7 @@ class GatewayTests(unittest.IsolatedAsyncioTestCase):
         self.calls = []
         self.fail_gemini = False
         self.outputs = []
+        self.stream_override = None
         async def upstream(request):
             provider = request.url.host.split(".")[0]
             body = json.loads(request.content)
@@ -41,7 +42,7 @@ class GatewayTests(unittest.IsolatedAsyncioTestCase):
                         'data: {"choices":[{"index":0,"delta":{"content":"hello"}}]}\n\n'
                         'data: {"choices":[],"usage":{"prompt_tokens":12,"completion_tokens":5}}\n\n'
                         'data: [DONE]\n\n')
-                return httpx.Response(200, text=text, headers={"Content-Type": "text/event-stream"})
+                return httpx.Response(200, text=self.stream_override if self.stream_override is not None else text, headers={"Content-Type": "text/event-stream"})
             return httpx.Response(200, json=completion(
                 self.outputs.pop(0) if self.outputs else "ok", bool(body.get("tools"))))
         self.app = create_app(Settings((GEMINI, GROQ), True, "admin", retry_delay=0),
@@ -116,6 +117,43 @@ class GatewayTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((t.prompt_tokens, t.completion_tokens), (12, 5))
         self.assertFalse(t.usage_estimated)
         self.assertEqual(t.cost_micro_inr, GEMINI.cost(12, 5))
+
+    async def assert_interrupted_stream(self, tail, usage_known):
+        self.stream_override = ('data: {"choices":[{"index":0,"delta":{"content":"partial"}}]}\n\n' + tail)
+        h = await self.team()
+        r = await self.call(h, stream=True, max_tokens=16)
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.headers["X-Nexus-Provider"], "gemini")
+        self.assertEqual(r.text.count('"content":"partial"'), 1)
+        self.assertEqual(r.text.count("data: [DONE]"), 1)
+        self.assertIn("upstream_stream_interrupted", r.text)
+        self.assertNotIn("private upstream detail", r.text)
+        # Output has already started: a retry/fallback would splice or duplicate an answer.
+        self.assertEqual([call[0] for call in self.calls], ["gemini"])
+        await asyncio.wait_for(self.app.state.traces.queue.join(), 2)
+        self.assertEqual(len(self.app.state.traces.rows), 1)
+        trace = self.app.state.traces.rows[-1]
+        self.assertTrue(trace.partial)
+        self.assertFalse(trace.fallback)
+        self.assertEqual(trace.usage_estimated, not usage_known)
+        if usage_known:
+            self.assertEqual((trace.prompt_tokens, trace.completion_tokens), (12, 5))
+        else:
+            self.assertGreater(trace.prompt_tokens, 0)
+            self.assertEqual(trace.completion_tokens, 16)
+        team = await self.app.state.store.authenticate(h["Authorization"].removeprefix("Bearer "))
+        self.assertEqual((team.reserved, team.reserved_tokens), (0, 0))
+        self.assertEqual(team.tokens, trace.prompt_tokens + trace.completion_tokens)
+        self.assertEqual(team.spent, trace.cost_micro_inr)
+        self.assertEqual(self.app.state.traces.stats()["error_rate"], 1)
+
+    async def test_stream_eof_before_done_is_partial_and_settles_estimate(self):
+        await self.assert_interrupted_stream("", False)
+
+    async def test_stream_error_after_usage_preserves_usage_no_replay(self):
+        await self.assert_interrupted_stream(
+            'data: {"choices":[],"usage":{"prompt_tokens":12,"completion_tokens":5}}\n\n'
+            'data: {"error":{"message":"private upstream detail"}}\n\n', True)
 
     async def test_redaction_before_provider_and_trace(self):
         h = await self.team()
