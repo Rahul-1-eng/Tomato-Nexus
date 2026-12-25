@@ -487,11 +487,22 @@ def create_app(settings: Settings, transport=None, embedder=None):
                                     yield 'data: {"error":{"code":"upstream_stream_interrupted","message":"Stream interrupted"}}\n\n'
                                     yield "data: [DONE]\n\n"
                                 finally:
-                                    await response.aclose()
-                                    await router.finish(p.name, "ok" if finished else "transient",
-                                                        (time.perf_counter() - started) * 1000)
-                                    add_usage(usage, p)
-                                    await asyncio.shield(finalize())
+                                    # GeneratorExit (ASGI 2.4 send failure) is not CancelledError.
+                                    # All unfinished exits must appear as partial, even if the client disappeared.
+                                    if not finished:
+                                        trace.partial = True
+                                    async def finish_relay():
+                                        try:
+                                            await response.aclose()
+                                        finally:
+                                            try:
+                                                await router.finish(p.name, "ok" if finished else "transient",
+                                                                    (time.perf_counter() - started) * 1000)
+                                            finally:
+                                                add_usage(usage, p)
+                                                await finalize()
+                                    # Cleanup and accounting must survive a cancelled outbound stream.
+                                    await asyncio.shield(finish_relay())
 
                             defer_trace = False
                             response = None  # ownership transferred to relay

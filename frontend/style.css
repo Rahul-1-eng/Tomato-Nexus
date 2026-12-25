@@ -45,3 +45,5 @@ nav{position:sticky;top:0;z-index:10;background:#0c1214ed;backdrop-filter:blur(1
 @media(max-width:375px){.hero-actions a{width:100%;justify-content:center}.shadow-grid{grid-template-columns:1fr}.shadow-grid article:last-child{grid-column:auto}}
 
 .connection-panel{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;margin-bottom:16px;border:1px solid var(--line);border-radius:10px;background:#131d1b}.connection-panel p{flex:1;min-width:180px;margin:0;font-size:13px;color:var(--muted)}.connection-panel button{flex-shrink:0;min-height:40px}.connection-panel button:disabled{opacity:.55;cursor:wait}
+
+.experiment-lab{margin-top:18px;padding:14px;border:1px solid var(--line);border-radius:10px;background:#121b1b}.experiment-lab summary{cursor:pointer;color:var(--green);font-weight:600}.experiment-lab p{font-size:13px;color:var(--muted);line-height:1.5}

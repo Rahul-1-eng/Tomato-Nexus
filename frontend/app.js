@@ -130,13 +130,28 @@ $("play-form").onsubmit=async e=>{
     set("route","Provider "+(r.headers.get("X-Nexus-Provider")||"cache")+" · fallback "+(r.headers.get("X-Nexus-Fallback")||"false"));
     if(!stream){const data=await r.json();set("answer",data.choices[0].message.content||JSON.stringify(data,null,2));}
     else{
-      const reader=r.body.getReader(),decoder=new TextDecoder();let current="",buffer="";
+      const reader=r.body.getReader(),decoder=new TextDecoder();let current="",buffer="",complete=false,interrupted=false;
       set("answer","");
-      while(true){const {done,value}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});
-        const lines=buffer.split("\n");buffer=lines.pop();
-        for(const l of lines){if(!l.startsWith("data:"))continue;const raw=l.slice(5).trim();if(!raw||raw==="[DONE]")continue;
-          try{const ev=JSON.parse(raw);if(ev.error){current+="\n"+ev.error.message;continue}current+=ev.choices?.[0]?.delta?.content||"";set("answer",current);}catch{}}
-      }
+      const onLine=l=>{
+        if(!l.startsWith("data:"))return;
+        const raw=l.slice(5).trim();
+        if(!raw)return;
+        if(raw==="[DONE]"){complete=true;return;}
+        try{
+          const ev=JSON.parse(raw);
+          if(ev.error){interrupted=true;current+="\n"+(ev.error.message||"Stream interrupted");}
+          else current+=ev.choices?.[0]?.delta?.content||"";
+          set("answer",current);
+        }catch{interrupted=true;}
+      };
+      try{
+        while(true){const {done,value}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});
+          const lines=buffer.split("\n");buffer=lines.pop();for(const l of lines)onLine(l);
+        }
+        buffer+=decoder.decode();if(buffer)onLine(buffer);
+      }catch{interrupted=true;}
+      finally{reader.releaseLock?.();}
+      if(!complete||interrupted)set("answer",current+"\n[Incomplete response — no automatic retry]");
     }
     if($("admin").value) await refresh();
   }catch(e){set("answer",e.message);}finally{button.disabled=false;}
@@ -144,6 +159,23 @@ $("play-form").onsubmit=async e=>{
 health();
 
 const control=(path,options={})=>json("/control/api/admin/"+path,{...options,headers:adminHeaders()});
+const experimentPath=()=>"prompts/"+encodeURIComponent($("experiment-prompt").value);
+const experimentResult=r=>set("experiment-result",JSON.stringify(r,null,2));
+$("experiment-form").onsubmit=async e=>{
+  e.preventDefault();
+  try {experimentResult(await control(experimentPath()+"/experiment",{method:"POST",body:JSON.stringify({
+    challenger_version:Number($("experiment-version").value),challenger_percent:Number($("experiment-percent").value)})}));}
+  catch(e){set("experiment-result",e.message);}
+};
+$("experiment-preview").onclick=async()=>{
+  try {experimentResult(await control(experimentPath()+"/render",{method:"POST",body:JSON.stringify({
+    variables:JSON.parse($("experiment-variables").value),subject:$("experiment-subject").value})}));}
+  catch(e){set("experiment-result",e.message);}
+};
+$("experiment-stop").onclick=async()=>{
+  try {experimentResult(await control(experimentPath()+"/experiment/stop",{method:"POST"}));}
+  catch(e){set("experiment-result",e.message);}
+};
 $("prompt-version-form").onsubmit=async e=>{
   e.preventDefault();
   try{const r=await control("prompts",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});set("control-result",JSON.stringify(r,null,2));}catch(e){set("control-result",e.message);}

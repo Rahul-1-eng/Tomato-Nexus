@@ -7,7 +7,7 @@ const {TextDecoder,TextEncoder}=require("node:util");
 const source=fs.readFileSync(path.resolve(__dirname,"../frontend/app.js"),"utf8");
 const html=fs.readFileSync(path.resolve(__dirname,"../frontend/index.html"),"utf8");
 
-function fixture(healthResponses=[]) {
+function fixture(healthResponses=[], controlReply=null) {
   const calls=[],elements=new Map(),button={disabled:false};
   for(const match of html.matchAll(/id="([^"]+)"/g))elements.set(match[1],{value:"",checked:false,textContent:"",hidden:false,attributes:{},setAttribute(name,value){this.attributes[name]=value;},querySelector:()=>button});
   const get=id=>{assert.ok(elements.has(id),"unexpected DOM id "+id);return elements.get(id);};
@@ -15,6 +15,7 @@ function fixture(healthResponses=[]) {
   const fetch=async (url,options={})=>{
     calls.push({url,options});
     if(url==="/healthz")return healthResponses.shift()??{ok:true,status:200,json:async()=>({status:"ok",providers:2})};
+    if(url.startsWith("/control/api/admin/")&&controlReply)return controlReply(url,options);
     assert.equal(url,"/v1/chat/completions","unexpected request");
     return reply;
   };
@@ -222,3 +223,39 @@ test("Vercel publishes only static frontend and routes exact API namespaces with
   assert.equal(config.trailingSlash,false);
   for(const h of config.headers)assert.deepEqual(h.headers,[{key:"Cache-Control",value:"no-store"}]);
 });
+
+
+test("A/B controls are opt-in, admin scoped and never send a model request",async()=>{
+  const f=fixture([],async(url,options)=>({ok:true,status:200,json:async()=>({ok:true})}));
+  assert.equal(f.calls.length,1);
+  f.get("admin").value="admin_fixture";
+  f.get("experiment-prompt").value="test cohort";f.get("experiment-version").value="2";f.get("experiment-percent").value="25";
+  f.get("experiment-variables").value='{"topic":"demo"}';f.get("experiment-subject").value="synthetic-001";
+  await f.get("experiment-form").onsubmit({preventDefault(){}});
+  await f.get("experiment-preview").onclick();
+  await f.get("experiment-stop").onclick();
+  assert.deepEqual(f.calls.slice(1).map(c=>c.url),[
+    "/control/api/admin/prompts/test%20cohort/experiment",
+    "/control/api/admin/prompts/test%20cohort/render",
+    "/control/api/admin/prompts/test%20cohort/experiment/stop"]);
+  assert.ok(f.calls.slice(1).every(c=>c.options.method==="POST"&&c.options.headers.Authorization==="Bearer admin_fixture"));
+  assert.deepEqual(JSON.parse(f.calls[1].options.body),{challenger_version:2,challenger_percent:25});
+  assert.deepEqual(JSON.parse(f.calls[2].options.body),{variables:{topic:"demo"},subject:"synthetic-001"});
+  assert.match(f.get("experiment-result").textContent,/"ok": true/);
+});
+
+for(const [label,chunks] of [
+  ["early EOF",['data: {"choices":[{"delta":{"content":"partial"}}]}\n\n']],
+  ["upstream error",['data: {"choices":[{"delta":{"content":"partial"}}]}\n\ndata: {"error":{"message":"Stream interrupted"}}\n\ndata: [DONE]\n\n']]
+]){
+  test("playground identifies "+label+" without replaying or discarding partial answer",async()=>{
+    const f=fixture();f.get("sample-normal").onclick();
+    const encoder=new TextEncoder(),queue=[...chunks];
+    f.reply({ok:true,status:200,headers:{get:()=>null},body:{getReader:()=>({
+      read:async()=>queue.length?{done:false,value:encoder.encode(queue.shift())}:{done:true}})}});
+    await f.run();
+    assert.match(f.get("answer").textContent,/partial/);
+    assert.match(f.get("answer").textContent,/Incomplete response — no automatic retry/);
+    assert.equal(f.calls.length,2);
+  });
+}

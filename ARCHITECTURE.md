@@ -54,3 +54,10 @@ One language reduces implementation and walkthrough complexity within the five-d
 
 ## Read-only analytics boundary
 MCP exposes nominal spend by team for the previous IST calendar day, gateway trace metrics, and team budgets. Admin bearer authentication is enforced before the protocol handler. It never returns keys or raw prompts. JSON schema validation disables external resource retrieval; request bodies and nesting are bounded.
+
+
+## Optional prompt experiments (review-only enhancement)
+
+An authenticated control-plane operator can configure the current active prompt version as control and a distinct challenger with an integer 1–99% split. Only an explicit opaque subject on the existing render endpoint enters the experiment; ordinary render calls stay on the active version. A random experiment identifier plus SHA-256 maps subjects to stable buckets. A percentage change retains buckets; a changed challenger starts a new experiment. Stopping the experiment or promoting a new active version returns rendering to the active version. Configuration persists in the existing registry JSON; subjects and rendered text are not stored by the experiment mechanism. The preview performs no provider call, does not measure live conversion, and does not automatically promote a version.
+
+Evaluation reports retain end-to-end accuracy and additionally provide direct-attributed accuracy, direct case count, fallback, cache and error counts. A response is direct-attributed only when the gateway positively identifies the requested provider, without fallback or cache. Legacy or missing attribution is not silently counted as direct. A null direct score means no direct results.

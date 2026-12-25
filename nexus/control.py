@@ -2,6 +2,7 @@
 Optional PostgreSQL persistence. One control worker per database; interrupted jobs are not replayed automatically."""
 import asyncio
 import hmac
+import hashlib
 import json
 import os
 import secrets
@@ -35,6 +36,18 @@ class Evaluation(BaseModel):
 
 class RenderInput(BaseModel):
     variables: dict[str,str]
+    # Opaque synthetic/session identifier, deliberately not an email or name.
+    subject: str | None = Field(default=None, min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
+
+class ExperimentInput(BaseModel):
+    challenger_version: int = Field(gt=0)
+    challenger_percent: int = Field(ge=1, le=99)
+
+def experiment_version(experiment, subject):
+    # Stable assignment without storing any subject or sending it to the LLM.
+    digest=hashlib.sha256((experiment["id"]+":"+subject).encode()).digest()
+    bucket=int.from_bytes(digest[:8],"big")*100//(1<<64)
+    return experiment["challenger_version"] if bucket<experiment["challenger_percent"] else experiment["control_version"]
 
 class Registry:
     def __init__(self, database_url=""):
@@ -43,6 +56,7 @@ class Registry:
         self.prompts={}
         self.active={}
         self.datasets={}
+        self.experiments={}
         self.jobs={}
         self.queue=asyncio.Queue(20)
         self.lock=asyncio.Lock()
@@ -60,6 +74,7 @@ class Registry:
                 self.prompts=state.get("prompts",{})
                 self.active=state.get("active",{})
                 self.datasets=state.get("datasets",{})
+                self.experiments=state.get("experiments",{})
                 self.jobs=state.get("jobs",{})
                 for job_id,job in self.jobs.items():
                     if job["status"]=="running":
@@ -80,7 +95,7 @@ class Registry:
     async def persist(self):
         if not self.pool:
             return
-        state=json.dumps({"prompts":self.prompts,"active":self.active,"datasets":self.datasets,"jobs":self.jobs})
+        state=json.dumps({"prompts":self.prompts,"active":self.active,"datasets":self.datasets,"jobs":self.jobs,"experiments":self.experiments})
         async with self.pool.acquire() as conn:
             await conn.execute("""INSERT INTO nexus_control_registry(singleton,payload)
                 VALUES(TRUE,$1::jsonb) ON CONFLICT(singleton)
@@ -126,9 +141,12 @@ def create_control(gateway_url=None,gateway_key=None,admin_key=None,transport=No
                                 actual_model=result.get("model")
                                 fallback=response.headers.get("X-Nexus-Fallback")=="true"
                                 cost=response.headers.get("X-Nexus-Cost-Micro-INR")
+                                actual_provider=response.headers.get("X-Nexus-Provider")
+                                cache_hit=response.headers.get("X-Nexus-Cache","").upper()=="HIT"
+                                direct=bool(actual_provider==model and not fallback and not cache_hit)
                                 attempts.append({"correct":case["expected"].casefold() in answer.casefold(),
                                     "requested_model":model,"actual_model":actual_model,
-                                    "fallback":fallback,"latency_ms":round((time.perf_counter()-begin)*1000,2),
+                                    "fallback":fallback,"actual_provider":actual_provider,"cache_hit":cache_hit,"direct":direct,"latency_ms":round((time.perf_counter()-begin)*1000,2),
                                     "cost_inr":int(cost)/1_000_000 if cost is not None else None,
                                     "usage_estimated":response.headers.get("X-Nexus-Usage-Estimated")=="true",
                                     "trace_id":response.headers.get("X-Nexus-Trace-ID")})
@@ -137,8 +155,14 @@ def create_control(gateway_url=None,gateway_key=None,admin_key=None,transport=No
                                     "latency_ms":round((time.perf_counter()-begin)*1000,2),
                                     "cost_inr":None})
                         known=[a["cost_inr"] for a in attempts if a.get("cost_inr") is not None]
+                        direct=[a for a in attempts if a.get("direct")]
                         report.append({"version":version,"model":model,"cases":len(attempts),
                             "accuracy":sum(a["correct"] for a in attempts)/len(attempts),
+                            "direct_cases":len(direct),
+                            "direct_accuracy":sum(a["correct"] for a in direct)/len(direct) if direct else None,
+                            "fallback_cases":sum(bool(a.get("fallback")) for a in attempts),
+                            "cache_hit_cases":sum(bool(a.get("cache_hit")) for a in attempts),
+                            "error_cases":sum(bool(a.get("error")) for a in attempts),
                             "average_latency_ms":sum(a["latency_ms"] for a in attempts)/len(attempts),
                             "cost_inr":sum(known) if len(known)==len(attempts) else None,"details":attempts})
                 async with db.lock:
@@ -207,9 +231,48 @@ def create_control(gateway_url=None,gateway_key=None,admin_key=None,transport=No
         async with db.lock:
             if not 0 < body.version <= len(db.prompts.get(name,[])):
                 raise HTTPException(404,"Prompt version not found")
+            if db.active[name]!=body.version:
+                # Promotion ends the old experiment atomically with the active version.
+                db.experiments.pop(name,None)
             db.active[name]=body.version
             await db.persist()
             return {"name":name,"active_version":body.version}
+
+    @app.get("/api/admin/prompts/{name}/experiment")
+    async def get_experiment(name:str,request:Request):
+        auth(request)
+        async with db.lock:
+            if name not in db.active:
+                raise HTTPException(404,"Prompt not found")
+            return {"experiment":db.experiments.get(name)}
+
+    @app.post("/api/admin/prompts/{name}/experiment")
+    async def configure_experiment(name:str,body:ExperimentInput,request:Request):
+        auth(request)
+        async with db.lock:
+            if name not in db.active or body.challenger_version>len(db.prompts[name]):
+                raise HTTPException(404,"Prompt version not found")
+            control=db.active[name]
+            if control==body.challenger_version:
+                raise HTTPException(400,"Challenger must differ from active version")
+            previous=db.experiments.get(name)
+            # A weight change retains stable buckets; changing a version starts a new experiment.
+            experiment_id=previous["id"] if previous and previous["control_version"]==control and previous["challenger_version"]==body.challenger_version else secrets.token_hex(16)
+            experiment={"id":experiment_id,"control_version":control,
+                        "challenger_version":body.challenger_version,"challenger_percent":body.challenger_percent}
+            db.experiments[name]=experiment
+            await db.persist()
+            return {"experiment":experiment}
+
+    @app.post("/api/admin/prompts/{name}/experiment/stop")
+    async def stop_experiment(name:str,request:Request):
+        auth(request)
+        async with db.lock:
+            if name not in db.active:
+                raise HTTPException(404,"Prompt not found")
+            db.experiments.pop(name,None)
+            await db.persist()
+            return {"experiment":None,"active_version":db.active[name]}
 
     @app.post("/api/admin/prompts/{name}/render")
     async def render(name:str,body:RenderInput,request:Request):
@@ -218,7 +281,13 @@ def create_control(gateway_url=None,gateway_key=None,admin_key=None,transport=No
             if name not in db.active:
                 raise HTTPException(404,"Prompt not found")
             version=db.active[name]
-            return {"version":version,"prompt":db.render(db.prompts[name][version-1],body.variables)}
+            experiment=db.experiments.get(name) if body.subject is not None else None
+            if experiment:
+                version=experiment_version(experiment,body.subject)
+            result={"version":version,"prompt":db.render(db.prompts[name][version-1],body.variables)}
+            if experiment:
+                result.update(experiment_id=experiment["id"],variant="challenger" if version==experiment["challenger_version"] else "control")
+            return result
 
     @app.get("/api/admin/datasets")
     async def list_datasets(request:Request):
