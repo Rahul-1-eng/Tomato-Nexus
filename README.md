@@ -5,7 +5,8 @@ India AI Open · AI Engineer · Scale · Round 2
 
 ## Live development environment
 
-**Gateway and dashboard:** https://tomato-nexus-gateway.onrender.com
+**Public dashboard (Vercel):** https://tomato-nexus.vercel.app/  
+**Direct gateway (Render):** https://tomato-nexus-gateway.onrender.com
 
 The Render Free service and actual isolated Neon PostgreSQL admin queries returned HTTP 200 on December 22, 2026. Both real providers are configured and passed a bounded 10/10 live gateway smoke test on December 22. This is a development milestone, not the final competition submission; further scoring, security and readiness checks are planned.
 
@@ -140,7 +141,7 @@ Public evaluator key creation now validates nominal budget, token allowance and 
 
 ### Decoupled frontend hosting
 
-The static dashboard can be published from the repository root on Vercel using
+The static dashboard is published from the repository root on Vercel Hobby using
 `vercel.json`, independently of gateway availability. API routes still reach the
 existing Render gateway, and recorded evidence remains usable if it is sleeping.
 Read [deployment instructions](docs/DEPLOYMENT.md#independent-static-frontend-vercel).
