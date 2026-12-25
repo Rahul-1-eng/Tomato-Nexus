@@ -32,6 +32,7 @@ class Settings:
     cache_threshold: float = .96
     cache_ttl: int = 300
     database_url: str = ""
+    upstream_pool_shards: int = 1
 
 def settings_from_env() -> Settings:
     # Pricing is a deployment configuration, not an invented provider quote.
@@ -63,4 +64,5 @@ def settings_from_env() -> Settings:
                     embedding_price_micro=int(os.getenv("GEMINI_EMBEDDING_MICRO_INR_PER_MILLION", "0")),
                     cache_threshold=float(os.getenv("CACHE_THRESHOLD", ".96")),
                     cache_ttl=int(os.getenv("CACHE_TTL_SECONDS", "300")),
-                    database_url=os.getenv("DATABASE_URL",""))
+                    database_url=os.getenv("DATABASE_URL",""),
+                    upstream_pool_shards=int(os.getenv("UPSTREAM_POOL_SHARDS","1")))

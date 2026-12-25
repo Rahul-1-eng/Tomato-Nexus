@@ -47,7 +47,11 @@ jobs:
       - run: node --test tests/test_demo_ui.cjs
       - name: Independent-process loopback SSE and ledger settlement
         run: python -m scripts.benchmark_network --postgres --output /tmp/nexus-network-ci.json
+      - name: Opt-in sharded pool and independent client lanes on disposable PostgreSQL
+        run: python -m scripts.benchmark_network --postgres --client-pool per-lane --gateway-pools 4 --output /tmp/nexus-network-sharded-ci.json
       - uses: actions/upload-artifact@v4
         with:
           name: disposable-postgres-loopback-sse
-          path: /tmp/nexus-network-ci.json
+          path: |
+            /tmp/nexus-network-ci.json
+            /tmp/nexus-network-sharded-ci.json

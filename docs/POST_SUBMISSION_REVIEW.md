@@ -18,3 +18,13 @@ Whether any later commit counts toward the contest is for the organizer to deter
 - Python: 32 tests discovered, 30 passed and 2 disposable PostgreSQL tests skipped locally.
 - Browser handler fixtures: 24 passed.
 - The existing network benchmark remains a separate requirement: prior real loopback <50 ms target at 50 concurrent streams was not met. This review does not invent a new latency improvement.
+
+## Further performance work
+
+A fixture-only stage observer decomposes end-to-end SSE latency with same-host
+timestamps; shared and independent client pools expose load-generator scheduling
+delay separately from gateway/provider-boundary transport. A bounded opt-in
+upstream pool partition setting retains the original aggregate connection limits
+and request affinity across attempts; leave the default one pool because local
+comparisons are variable. See [performance diagnostics](PERFORMANCE_DIAGNOSTICS.md)
+for every measured run and reproduction commands. No <50 ms full-network claim.

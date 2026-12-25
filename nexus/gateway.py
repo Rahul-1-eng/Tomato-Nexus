@@ -3,6 +3,7 @@ from dataclasses import asdict
 from decimal import Decimal, InvalidOperation
 import asyncio
 import hmac
+import itertools
 import json
 import os
 import secrets
@@ -149,7 +150,12 @@ def valid_schema_response(payload, validator):
         return False
 
 
-def create_app(settings: Settings, transport=None, embedder=None):
+def create_app(settings: Settings, transport=None, embedder=None, transport_factory=None):
+    shards=settings.upstream_pool_shards
+    if type(shards) is not int or shards not in {1,2,4,8}:
+        raise ValueError("UPSTREAM_POOL_SHARDS must be 1, 2, 4 or 8")
+    if transport is not None and (shards!=1 or transport_factory is not None):
+        raise ValueError("A single injected transport cannot be shared across client pools")
     args = (settings.max_teams, settings.global_budget_micro_inr, settings.global_token_budget)
     store = PostgresStore(settings.database_url, *args) if settings.database_url else MemoryStore(*args)
     router = Router(settings.providers)
@@ -172,9 +178,15 @@ def create_app(settings: Settings, transport=None, embedder=None):
         if settings.database_url:
             await store.start()
         worker = asyncio.create_task(traces.worker())
-        app.state.client = httpx.AsyncClient(transport=transport,
-                                             timeout=httpx.Timeout(settings.request_timeout, connect=8),
-                                             limits=httpx.Limits(max_connections=128, max_keepalive_connections=32))
+        # Partition—not increase—the fixed connection budget. A request stays on
+        # one client for embedding, retries, schema repair and streaming.
+        app.state.clients=[httpx.AsyncClient(
+            transport=transport_factory(i) if transport_factory is not None else transport,
+            timeout=httpx.Timeout(settings.request_timeout,connect=8),
+            limits=httpx.Limits(max_connections=128//shards,max_keepalive_connections=32//shards))
+            for i in range(shards)]
+        app.state.client_cycle=itertools.cycle(app.state.clients)
+        app.state.client=app.state.clients[0]  # backwards-compatible test/admin handle
         mcp_ready=asyncio.Event()
         mcp_stop=asyncio.Event()
         async def mcp_lifecycle():
@@ -205,7 +217,7 @@ def create_app(settings: Settings, transport=None, embedder=None):
             if children:
                 from .launch import stop_children
                 await asyncio.to_thread(stop_children,children)
-            await app.state.client.aclose()
+            await asyncio.gather(*(client.aclose() for client in app.state.clients))
             await traces.queue.join()
             worker.cancel()
             await asyncio.gather(worker, return_exceptions=True)
@@ -331,6 +343,7 @@ def create_app(settings: Settings, transport=None, embedder=None):
         team = await store.authenticate(key)
         if not team:
             raise GatewayError(401, "invalid_api_key", "Valid team API key required")
+        outbound_client=next(app.state.client_cycle)
         trace = Trace(secrets.token_hex(12), team.id, team.policy)
         defer_trace = True
         reservation = None
@@ -397,7 +410,7 @@ def create_app(settings: Settings, transport=None, embedder=None):
 
             if cache_query:
                 try:
-                    cache_vector, embed_tokens = await embedder.embed(app.state.client, cache_query.question)
+                    cache_vector, embed_tokens = await embedder.embed(outbound_client, cache_query.question)
                     if embed_tokens is None:
                         embed_tokens = estimated_embed
                         trace.usage_estimated = True
@@ -441,7 +454,7 @@ def create_app(settings: Settings, transport=None, embedder=None):
                     ambiguous = False
                     try:
                         payload = provider_payload(body, provider, stream, cap)
-                        response = await open_response(app.state.client, provider, payload)
+                        response = await open_response(outbound_client, provider, payload)
                         if response.status_code >= 400:
                             outcome = "transient" if transient(response.status_code) else "permanent"
                             # Do not leak provider error bodies or API credentials.
@@ -528,7 +541,7 @@ def create_app(settings: Settings, transport=None, embedder=None):
                                     # Repair without replaying the invalid output or leaking it into logs.
                                     repaired_body = dict(body, messages=body["messages"] + [
                                         {"role": "user", "content": "Return only JSON conforming exactly to the requested JSON schema."}])
-                                    repair = await open_response(app.state.client, provider,
+                                    repair = await open_response(outbound_client, provider,
                                                                provider_payload(repaired_body, provider, False, cap))
                                     try:
                                         if repair.status_code < 400:
